@@ -33,8 +33,9 @@ Este documento define las reglas operativas, de arquitectura y de publicación d
 
 ## 3. Arquitectura de Datos y Actualización Diaria
 
-- Los datos diarios provienen de la API REST oficial del MITECO (`FiltroCCAA/11` para Extremadura).
-- `scripts/actualizar_precios_hoy.mjs` (`npm run actualizar:hoy`) descarga las 422 estaciones de servicio, calcula las medias de Extremadura, Badajoz, Cáceres, las 16 localidades principales y los 179 municipios, y guarda el resultado tanto en `src/data/hoy_extremadura.json` como en `public/datos/hoy_extremadura.json`.
+- Los datos diarios provienen de la API REST oficial del MITECO bajo el dominio vigente **`https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes`** (`FiltroCCAA/11` para Extremadura; documentación oficial en `/help`).
+- **Cabecera JSON obligatoria:** Todas las llamadas HTTP a la API del MITECO deben incluir explícitamente `Accept: application/json`, ya que el servicio devuelve XML por defecto cuando no se negocia JSON.
+- `scripts/actualizar_precios_hoy.mjs` (`npm run actualizar:hoy`) descarga las estaciones de servicio activas de Extremadura (~440 EESS), valida que la respuesta tenga `Content-Type` JSON, calcula las medias de Extremadura, Badajoz, Cáceres, las 16 localidades principales y los municipios con surtidor (~184 municipios), y guarda el resultado tanto en `src/data/hoy_extremadura.json` como en `public/datos/hoy_extremadura.json`.
 - `scripts/actualizar_historico_mes.mjs` (`npm run historico:mes`) actualiza incrementalmente las series históricas 2025–2026 (`historico_extremadura_2026.json` y `historico_provincias_extremadura_2026.json`).
 - El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente todos los días a las **06:00 AM (Europe/Madrid)** y en cada `push` a `main`.
 

@@ -45,7 +45,7 @@ function generarRangoFechas(inicioDate, finDate) {
 }
 
 async function obtenerPreciosCCAA(fecha, idProducto) {
-  const url = `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/${fecha}/${ID_EXTREMADURA}/${idProducto}`;
+  const url = `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/${fecha}/${ID_EXTREMADURA}/${idProducto}`;
   try {
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
     if (!res.ok) return [];
@@ -64,7 +64,7 @@ async function obtenerPreciosCCAA(fecha, idProducto) {
 }
 
 async function obtenerPreciosProvincia(fecha, idProvincia, idProducto) {
-  const url = `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/${fecha}/${idProvincia}/${idProducto}`;
+  const url = `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/${fecha}/${idProvincia}/${idProducto}`;
   try {
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
     if (!res.ok) return [];

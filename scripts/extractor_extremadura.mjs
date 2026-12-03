@@ -41,7 +41,7 @@ function generarRangoFechas(inicioStr, finStr) {
 
 // Consulta un producto específico en Extremadura para una fecha concreta
 async function obtenerPreciosProducto(fecha, idProducto) {
-  const url = `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/${fecha}/${ID_EXTREMADURA}/${idProducto}`;
+  const url = `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/${fecha}/${ID_EXTREMADURA}/${idProducto}`;
 
   try {
     const res = await fetch(url, {

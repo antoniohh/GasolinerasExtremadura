@@ -8292,5 +8292,824 @@
       "gasoleoA": 2.147,
       "estaciones": 144
     }
+  },
+  {
+    "fecha": "01-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.85,
+      "gasoleoA": 2.013,
+      "estaciones": 247
+    },
+    "caceres": {
+      "gasolina95_E5": 1.855,
+      "gasoleoA": 2.025,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "02-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.838,
+      "gasoleoA": 2.011,
+      "estaciones": 245
+    },
+    "caceres": {
+      "gasolina95_E5": 1.838,
+      "gasoleoA": 2.012,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "03-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.833,
+      "gasoleoA": 2.003,
+      "estaciones": 243
+    },
+    "caceres": {
+      "gasolina95_E5": 1.837,
+      "gasoleoA": 2.005,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "04-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.831,
+      "gasoleoA": 2.001,
+      "estaciones": 243
+    },
+    "caceres": {
+      "gasolina95_E5": 1.833,
+      "gasoleoA": 2.003,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "05-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.82,
+      "gasoleoA": 1.992,
+      "estaciones": 243
+    },
+    "caceres": {
+      "gasolina95_E5": 1.827,
+      "gasoleoA": 2.004,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "06-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.811,
+      "gasoleoA": 1.981,
+      "estaciones": 240
+    },
+    "caceres": {
+      "gasolina95_E5": 1.823,
+      "gasoleoA": 1.995,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "07-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.807,
+      "gasoleoA": 1.977,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.82,
+      "gasoleoA": 1.992,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "08-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.805,
+      "gasoleoA": 1.977,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.818,
+      "gasoleoA": 1.989,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "09-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.8,
+      "gasoleoA": 1.979,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.812,
+      "gasoleoA": 1.989,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "10-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.801,
+      "gasoleoA": 1.977,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.809,
+      "gasoleoA": 1.982,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "11-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.803,
+      "gasoleoA": 1.981,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.813,
+      "gasoleoA": 1.986,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "12-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.803,
+      "gasoleoA": 1.981,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.813,
+      "gasoleoA": 1.986,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "13-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.801,
+      "gasoleoA": 1.981,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.812,
+      "gasoleoA": 1.983,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "14-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.801,
+      "gasoleoA": 1.979,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.81,
+      "gasoleoA": 1.984,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "15-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.797,
+      "gasoleoA": 1.977,
+      "estaciones": 243
+    },
+    "caceres": {
+      "gasolina95_E5": 1.807,
+      "gasoleoA": 1.982,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "16-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.791,
+      "gasoleoA": 1.98,
+      "estaciones": 243
+    },
+    "caceres": {
+      "gasolina95_E5": 1.802,
+      "gasoleoA": 1.98,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "17-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.786,
+      "gasoleoA": 1.973,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.797,
+      "gasoleoA": 1.97,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "18-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.783,
+      "gasoleoA": 1.968,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.791,
+      "gasoleoA": 1.963,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "19-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.779,
+      "gasoleoA": 1.963,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.786,
+      "gasoleoA": 1.961,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "20-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.775,
+      "gasoleoA": 1.961,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.777,
+      "gasoleoA": 1.954,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "21-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.771,
+      "gasoleoA": 1.956,
+      "estaciones": 238
+    },
+    "caceres": {
+      "gasolina95_E5": 1.772,
+      "gasoleoA": 1.954,
+      "estaciones": 142
+    }
+  },
+  {
+    "fecha": "22-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.764,
+      "gasoleoA": 1.946,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.766,
+      "gasoleoA": 1.946,
+      "estaciones": 142
+    }
+  },
+  {
+    "fecha": "23-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.756,
+      "gasoleoA": 1.946,
+      "estaciones": 237
+    },
+    "caceres": {
+      "gasolina95_E5": 1.757,
+      "gasoleoA": 1.936,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "24-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.753,
+      "gasoleoA": 1.94,
+      "estaciones": 233
+    },
+    "caceres": {
+      "gasolina95_E5": 1.756,
+      "gasoleoA": 1.931,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "25-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.755,
+      "gasoleoA": 1.941,
+      "estaciones": 234
+    },
+    "caceres": {
+      "gasolina95_E5": 1.755,
+      "gasoleoA": 1.931,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "26-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.752,
+      "gasoleoA": 1.941,
+      "estaciones": 236
+    },
+    "caceres": {
+      "gasolina95_E5": 1.754,
+      "gasoleoA": 1.931,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "27-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.751,
+      "gasoleoA": 1.939,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.753,
+      "gasoleoA": 1.932,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "28-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.749,
+      "gasoleoA": 1.938,
+      "estaciones": 240
+    },
+    "caceres": {
+      "gasolina95_E5": 1.75,
+      "gasoleoA": 1.933,
+      "estaciones": 142
+    }
+  },
+  {
+    "fecha": "29-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.745,
+      "gasoleoA": 1.933,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.742,
+      "gasoleoA": 1.926,
+      "estaciones": 142
+    }
+  },
+  {
+    "fecha": "30-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.742,
+      "gasoleoA": 1.937,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.74,
+      "gasoleoA": 1.928,
+      "estaciones": 142
+    }
+  },
+  {
+    "fecha": "31-10-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.739,
+      "gasoleoA": 1.928,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.736,
+      "gasoleoA": 1.916,
+      "estaciones": 141
+    }
+  },
+  {
+    "fecha": "01-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.739,
+      "gasoleoA": 1.927,
+      "estaciones": 238
+    },
+    "caceres": {
+      "gasolina95_E5": 1.737,
+      "gasoleoA": 1.917,
+      "estaciones": 141
+    }
+  },
+  {
+    "fecha": "02-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.738,
+      "gasoleoA": 1.926,
+      "estaciones": 238
+    },
+    "caceres": {
+      "gasolina95_E5": 1.735,
+      "gasoleoA": 1.917,
+      "estaciones": 138
+    }
+  },
+  {
+    "fecha": "03-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.734,
+      "gasoleoA": 1.92,
+      "estaciones": 238
+    },
+    "caceres": {
+      "gasolina95_E5": 1.735,
+      "gasoleoA": 1.914,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "04-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.723,
+      "gasoleoA": 1.907,
+      "estaciones": 237
+    },
+    "caceres": {
+      "gasolina95_E5": 1.722,
+      "gasoleoA": 1.9,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "05-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.715,
+      "gasoleoA": 1.9,
+      "estaciones": 238
+    },
+    "caceres": {
+      "gasolina95_E5": 1.713,
+      "gasoleoA": 1.897,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "06-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.702,
+      "gasoleoA": 1.898,
+      "estaciones": 238
+    },
+    "caceres": {
+      "gasolina95_E5": 1.7,
+      "gasoleoA": 1.887,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "07-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.699,
+      "gasoleoA": 1.892,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.697,
+      "gasoleoA": 1.883,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "08-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.696,
+      "gasoleoA": 1.889,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.695,
+      "gasoleoA": 1.881,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "09-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.687,
+      "gasoleoA": 1.882,
+      "estaciones": 240
+    },
+    "caceres": {
+      "gasolina95_E5": 1.692,
+      "gasoleoA": 1.879,
+      "estaciones": 144
+    }
+  },
+  {
+    "fecha": "10-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.676,
+      "gasoleoA": 1.875,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.687,
+      "gasoleoA": 1.877,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "11-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.662,
+      "gasoleoA": 1.859,
+      "estaciones": 239
+    },
+    "caceres": {
+      "gasolina95_E5": 1.667,
+      "gasoleoA": 1.856,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "12-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.651,
+      "gasoleoA": 1.848,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.651,
+      "gasoleoA": 1.838,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "13-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.643,
+      "gasoleoA": 1.845,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.637,
+      "gasoleoA": 1.828,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "14-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.638,
+      "gasoleoA": 1.836,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.629,
+      "gasoleoA": 1.818,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "15-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.635,
+      "gasoleoA": 1.834,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.626,
+      "gasoleoA": 1.812,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "16-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.621,
+      "gasoleoA": 1.823,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.619,
+      "gasoleoA": 1.809,
+      "estaciones": 147
+    }
+  },
+  {
+    "fecha": "17-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.611,
+      "gasoleoA": 1.819,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.612,
+      "gasoleoA": 1.802,
+      "estaciones": 147
+    }
+  },
+  {
+    "fecha": "18-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.605,
+      "gasoleoA": 1.814,
+      "estaciones": 241
+    },
+    "caceres": {
+      "gasolina95_E5": 1.602,
+      "gasoleoA": 1.796,
+      "estaciones": 147
+    }
+  },
+  {
+    "fecha": "19-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.594,
+      "gasoleoA": 1.799,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.589,
+      "gasoleoA": 1.78,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "20-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.583,
+      "gasoleoA": 1.796,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.576,
+      "gasoleoA": 1.771,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "21-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.575,
+      "gasoleoA": 1.786,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.569,
+      "gasoleoA": 1.76,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "22-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.571,
+      "gasoleoA": 1.78,
+      "estaciones": 242
+    },
+    "caceres": {
+      "gasolina95_E5": 1.564,
+      "gasoleoA": 1.75,
+      "estaciones": 145
+    }
+  },
+  {
+    "fecha": "23-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.56,
+      "gasoleoA": 1.768,
+      "estaciones": 243
+    },
+    "caceres": {
+      "gasolina95_E5": 1.557,
+      "gasoleoA": 1.747,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "24-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.55,
+      "gasoleoA": 1.758,
+      "estaciones": 243
+    },
+    "caceres": {
+      "gasolina95_E5": 1.547,
+      "gasoleoA": 1.745,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "25-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.536,
+      "gasoleoA": 1.744,
+      "estaciones": 246
+    },
+    "caceres": {
+      "gasolina95_E5": 1.536,
+      "gasoleoA": 1.735,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "26-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.523,
+      "gasoleoA": 1.737,
+      "estaciones": 245
+    },
+    "caceres": {
+      "gasolina95_E5": 1.526,
+      "gasoleoA": 1.73,
+      "estaciones": 146
+    }
+  },
+  {
+    "fecha": "27-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.513,
+      "gasoleoA": 1.734,
+      "estaciones": 246
+    },
+    "caceres": {
+      "gasolina95_E5": 1.517,
+      "gasoleoA": 1.728,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "28-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.506,
+      "gasoleoA": 1.727,
+      "estaciones": 246
+    },
+    "caceres": {
+      "gasolina95_E5": 1.512,
+      "gasoleoA": 1.717,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "29-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.502,
+      "gasoleoA": 1.724,
+      "estaciones": 246
+    },
+    "caceres": {
+      "gasolina95_E5": 1.508,
+      "gasoleoA": 1.711,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "30-11-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.488,
+      "gasoleoA": 1.715,
+      "estaciones": 246
+    },
+    "caceres": {
+      "gasolina95_E5": 1.503,
+      "gasoleoA": 1.707,
+      "estaciones": 143
+    }
+  },
+  {
+    "fecha": "01-12-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.48,
+      "gasoleoA": 1.707,
+      "estaciones": 246
+    },
+    "caceres": {
+      "gasolina95_E5": 1.495,
+      "gasoleoA": 1.703,
+      "estaciones": 141
+    }
+  },
+  {
+    "fecha": "02-12-2026",
+    "badajoz": {
+      "gasolina95_E5": 1.475,
+      "gasoleoA": 1.7,
+      "estaciones": 246
+    },
+    "caceres": {
+      "gasolina95_E5": 1.494,
+      "gasoleoA": 1.689,
+      "estaciones": 145
+    }
   }
 ]

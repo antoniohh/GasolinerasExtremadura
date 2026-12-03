@@ -207,3 +207,10 @@ GasolinerasExtremadura/
 - Actualización de `public/sw.js` (`CACHE_NAME = "combustible-ex-v1.4.1"`) incorporando estrategia *network-first* para `/datos/`, encadenamiento estricto de `skipWaiting()` / `clients.claim()` dentro de `event.waitUntil(...)` y lista de `STATIC_ASSETS` homologada con *Luz Extremadura*.
 - Unificación de `src/components/CookieBanner.astro` con la implementación de *Luz Extremadura*.
 - Empaquetado final en `release/combustible-extremadura-v1.4.1.zip`, `release/combustible-extremadura-v1.4.1.zip.sha256` y `release/RELEASE_NOTES_v1.4.1.md`.
+
+### 5.11. Release `v1.4.2` (2026-12-03) — Migración al Nuevo Dominio de la API del MITECO y Actualización de Históricos
+- Migración de todas las llamadas y referencias a la API REST de Carburantes del MITECO desde el host obsoleto `sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes` (que devolvía `HTTP 503`) al nuevo dominio oficial `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes` (`scripts/actualizar_precios_hoy.mjs`, `scripts/actualizar_historico_mes.mjs`, extractores históricos, `src/data/precios.ts`, `src/layouts/BaseLayout.astro`, `docs/guia-api-miteco.md` y `AGENTS.md`).
+- Validación explícita del `Content-Type` JSON en `scripts/actualizar_precios_hoy.mjs` junto a la cabecera obligatoria `Accept: application/json` (necesaria porque la nueva API responde en XML por defecto).
+- Refresco de precios del día (`03/12/2026`: 441 estaciones en 184 municipios) y actualización incremental de 63 días en las series históricas (`01-10-2026` → `02-12-2026`), alcanzando **701 días consolidados** en `historico_extremadura_2026.json` y `historico_provincias_extremadura_2026.json`.
+- Actualización de `public/sw.js` a `CACHE_NAME = "combustible-ex-v1.4.2"` y renovación de `<lastmod>` en `public/sitemap.xml` (`2026-12-03`).
+- Empaquetado final en `release/combustible-extremadura-v1.4.2.zip`, `release/combustible-extremadura-v1.4.2.zip.sha256` y `release/RELEASE_NOTES_v1.4.2.md`.

@@ -2,6 +2,22 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.4.2] — 2026-12-03
+
+Migración integral al nuevo dominio oficial de la API REST de Precios de Carburantes del MITECO (`https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes`) tras el cierre del antiguo host `sedeaplicaciones.minetur.gob.es` (`HTTP 503`), actualización completa de los datos diarios y de las series históricas 2025–2026 hasta el `02-12-2026` (**701 días**), y renovación de la caché del Service Worker (`combustible-ex-v1.4.2`).
+
+### Corregido y Actualizado
+
+- **Migración de la API Oficial del MITECO ([`scripts/actualizar_precios_hoy.mjs`](scripts/actualizar_precios_hoy.mjs), [`scripts/actualizar_historico_mes.mjs`](scripts/actualizar_historico_mes.mjs), [`scripts/extractor_extremadura.mjs`](scripts/extractor_extremadura.mjs), [`scripts/extractor_extremadura_2025.mjs`](scripts/extractor_extremadura_2025.mjs), [`scripts/extractor_caceres_badajoz.mjs`](scripts/extractor_caceres_badajoz.mjs), [`scripts/extractor_caceres_badajoz_2025.mjs`](scripts/extractor_caceres_badajoz_2025.mjs), [`src/data/precios.ts`](src/data/precios.ts) y [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro))**:
+  - Sustitución de la ruta base obsoleta `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes` por la nueva ruta oficial `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes` en todos los scripts de extracción, catálogo `API_MITECO` y atributo `sameAs` del grafo JSON-LD `Dataset`.
+  - Validación explícita del `Content-Type` JSON en [`scripts/actualizar_precios_hoy.mjs`](scripts/actualizar_precios_hoy.mjs) junto a la cabecera obligatoria `Accept: application/json` (la nueva API devuelve XML por defecto si no se negocia JSON).
+- **Actualización de Datos Diarios e Históricos 2025–2026 ([`hoy_extremadura.json`](public/datos/hoy_extremadura.json), [`historico_extremadura_2026.json`](public/datos/historico_extremadura_2026.json), [`historico_provincias_extremadura_2026.json`](public/datos/historico_provincias_extremadura_2026.json) y [`public/sitemap.xml`](public/sitemap.xml))**:
+  - Refresco de los precios diarios de Extremadura (`03/12/2026`: **441 estaciones** en **184 municipios**) y actualización del `<lastmod>` del sitemap a `2026-12-03`.
+  - Incorporación incremental de 63 días adicionales (`01-10-2026` → `02-12-2026`) a las series históricas autonómica y provincial (Badajoz y Cáceres), alcanzando **701 días consolidados** sin lagunas (`01-01-2025` → `02-12-2026`).
+- **Service Worker y Documentación ([`public/sw.js`](public/sw.js), [`docs/guia-api-miteco.md`](docs/guia-api-miteco.md), [`docs/sesion-desarrollo.md`](docs/sesion-desarrollo.md), [`AGENTS.md`](AGENTS.md) y [`README.md`](README.md))**:
+  - Incremento de `CACHE_NAME` a `combustible-ex-v1.4.2` para forzar la renovación inmediata en clientes PWA con los datos actualizados.
+  - Actualización de la guía técnica de la API MITECO (incluyendo `/help` y el requisito de `Accept: application/json`), `AGENTS.md` y documentación del repositorio.
+
 ## [1.4.1] — 2026-11-17
 
 Unificación de la arquitectura del Service Worker (`public/sw.js`) y del gestor de consentimiento (`src/components/CookieBanner.astro`) con la implementación de **Luz Extremadura**, incorporando estrategia *network-first* para `/datos/` y purga inmediata de cachés heredadas.

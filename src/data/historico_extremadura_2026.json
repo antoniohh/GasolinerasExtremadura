@@ -4464,5 +4464,446 @@
     "gasoleoA": 2.129,
     "estacionesG95": 391,
     "estacionesGasA": 115
+  },
+  {
+    "fecha": "01-10-2026",
+    "gasolina95_E5": 1.852,
+    "gasoleoA": 2.018,
+    "estacionesG95": 391,
+    "estacionesGasA": 115
+  },
+  {
+    "fecha": "02-10-2026",
+    "gasolina95_E5": 1.838,
+    "gasoleoA": 2.011,
+    "estacionesG95": 389,
+    "estacionesGasA": 115
+  },
+  {
+    "fecha": "03-10-2026",
+    "gasolina95_E5": 1.834,
+    "gasoleoA": 2.004,
+    "estacionesG95": 389,
+    "estacionesGasA": 115
+  },
+  {
+    "fecha": "04-10-2026",
+    "gasolina95_E5": 1.832,
+    "gasoleoA": 2.002,
+    "estacionesG95": 388,
+    "estacionesGasA": 115
+  },
+  {
+    "fecha": "05-10-2026",
+    "gasolina95_E5": 1.822,
+    "gasoleoA": 1.997,
+    "estacionesG95": 387,
+    "estacionesGasA": 115
+  },
+  {
+    "fecha": "06-10-2026",
+    "gasolina95_E5": 1.816,
+    "gasoleoA": 1.987,
+    "estacionesG95": 385,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "07-10-2026",
+    "gasolina95_E5": 1.812,
+    "gasoleoA": 1.983,
+    "estacionesG95": 387,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "08-10-2026",
+    "gasolina95_E5": 1.81,
+    "gasoleoA": 1.982,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "09-10-2026",
+    "gasolina95_E5": 1.805,
+    "gasoleoA": 1.983,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "10-10-2026",
+    "gasolina95_E5": 1.804,
+    "gasoleoA": 1.979,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "11-10-2026",
+    "gasolina95_E5": 1.807,
+    "gasoleoA": 1.983,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "12-10-2026",
+    "gasolina95_E5": 1.807,
+    "gasoleoA": 1.983,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "13-10-2026",
+    "gasolina95_E5": 1.805,
+    "gasoleoA": 1.982,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "14-10-2026",
+    "gasolina95_E5": 1.804,
+    "gasoleoA": 1.981,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "15-10-2026",
+    "gasolina95_E5": 1.801,
+    "gasoleoA": 1.979,
+    "estacionesG95": 389,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "16-10-2026",
+    "gasolina95_E5": 1.795,
+    "gasoleoA": 1.98,
+    "estacionesG95": 388,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "17-10-2026",
+    "gasolina95_E5": 1.79,
+    "gasoleoA": 1.972,
+    "estacionesG95": 386,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "18-10-2026",
+    "gasolina95_E5": 1.786,
+    "gasoleoA": 1.966,
+    "estacionesG95": 386,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "19-10-2026",
+    "gasolina95_E5": 1.782,
+    "gasoleoA": 1.962,
+    "estacionesG95": 386,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "20-10-2026",
+    "gasolina95_E5": 1.776,
+    "gasoleoA": 1.958,
+    "estacionesG95": 385,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "21-10-2026",
+    "gasolina95_E5": 1.771,
+    "gasoleoA": 1.955,
+    "estacionesG95": 380,
+    "estacionesGasA": 111
+  },
+  {
+    "fecha": "22-10-2026",
+    "gasolina95_E5": 1.765,
+    "gasoleoA": 1.946,
+    "estacionesG95": 381,
+    "estacionesGasA": 111
+  },
+  {
+    "fecha": "23-10-2026",
+    "gasolina95_E5": 1.757,
+    "gasoleoA": 1.942,
+    "estacionesG95": 380,
+    "estacionesGasA": 111
+  },
+  {
+    "fecha": "24-10-2026",
+    "gasolina95_E5": 1.754,
+    "gasoleoA": 1.936,
+    "estacionesG95": 376,
+    "estacionesGasA": 109
+  },
+  {
+    "fecha": "25-10-2026",
+    "gasolina95_E5": 1.755,
+    "gasoleoA": 1.937,
+    "estacionesG95": 378,
+    "estacionesGasA": 110
+  },
+  {
+    "fecha": "26-10-2026",
+    "gasolina95_E5": 1.753,
+    "gasoleoA": 1.937,
+    "estacionesG95": 380,
+    "estacionesGasA": 111
+  },
+  {
+    "fecha": "27-10-2026",
+    "gasolina95_E5": 1.752,
+    "gasoleoA": 1.936,
+    "estacionesG95": 383,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "28-10-2026",
+    "gasolina95_E5": 1.749,
+    "gasoleoA": 1.936,
+    "estacionesG95": 382,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "29-10-2026",
+    "gasolina95_E5": 1.744,
+    "gasoleoA": 1.93,
+    "estacionesG95": 381,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "30-10-2026",
+    "gasolina95_E5": 1.741,
+    "gasoleoA": 1.933,
+    "estacionesG95": 381,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "31-10-2026",
+    "gasolina95_E5": 1.738,
+    "gasoleoA": 1.923,
+    "estacionesG95": 380,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "01-11-2026",
+    "gasolina95_E5": 1.738,
+    "gasoleoA": 1.923,
+    "estacionesG95": 379,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "02-11-2026",
+    "gasolina95_E5": 1.737,
+    "gasoleoA": 1.922,
+    "estacionesG95": 376,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "03-11-2026",
+    "gasolina95_E5": 1.734,
+    "gasoleoA": 1.918,
+    "estacionesG95": 381,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "04-11-2026",
+    "gasolina95_E5": 1.722,
+    "gasoleoA": 1.904,
+    "estacionesG95": 380,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "05-11-2026",
+    "gasolina95_E5": 1.714,
+    "gasoleoA": 1.899,
+    "estacionesG95": 381,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "06-11-2026",
+    "gasolina95_E5": 1.701,
+    "gasoleoA": 1.893,
+    "estacionesG95": 383,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "07-11-2026",
+    "gasolina95_E5": 1.698,
+    "gasoleoA": 1.888,
+    "estacionesG95": 384,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "08-11-2026",
+    "gasolina95_E5": 1.696,
+    "gasoleoA": 1.886,
+    "estacionesG95": 383,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "09-11-2026",
+    "gasolina95_E5": 1.689,
+    "gasoleoA": 1.88,
+    "estacionesG95": 384,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "10-11-2026",
+    "gasolina95_E5": 1.68,
+    "gasoleoA": 1.876,
+    "estacionesG95": 386,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "11-11-2026",
+    "gasolina95_E5": 1.664,
+    "gasoleoA": 1.858,
+    "estacionesG95": 384,
+    "estacionesGasA": 110
+  },
+  {
+    "fecha": "12-11-2026",
+    "gasolina95_E5": 1.651,
+    "gasoleoA": 1.844,
+    "estacionesG95": 387,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "13-11-2026",
+    "gasolina95_E5": 1.641,
+    "gasoleoA": 1.839,
+    "estacionesG95": 387,
+    "estacionesGasA": 111
+  },
+  {
+    "fecha": "14-11-2026",
+    "gasolina95_E5": 1.635,
+    "gasoleoA": 1.829,
+    "estacionesG95": 386,
+    "estacionesGasA": 111
+  },
+  {
+    "fecha": "15-11-2026",
+    "gasolina95_E5": 1.632,
+    "gasoleoA": 1.825,
+    "estacionesG95": 386,
+    "estacionesGasA": 111
+  },
+  {
+    "fecha": "16-11-2026",
+    "gasolina95_E5": 1.62,
+    "gasoleoA": 1.817,
+    "estacionesG95": 388,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "17-11-2026",
+    "gasolina95_E5": 1.611,
+    "gasoleoA": 1.812,
+    "estacionesG95": 388,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "18-11-2026",
+    "gasolina95_E5": 1.604,
+    "gasoleoA": 1.806,
+    "estacionesG95": 388,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "19-11-2026",
+    "gasolina95_E5": 1.592,
+    "gasoleoA": 1.792,
+    "estacionesG95": 388,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "20-11-2026",
+    "gasolina95_E5": 1.58,
+    "gasoleoA": 1.786,
+    "estacionesG95": 387,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "21-11-2026",
+    "gasolina95_E5": 1.573,
+    "gasoleoA": 1.775,
+    "estacionesG95": 387,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "22-11-2026",
+    "gasolina95_E5": 1.568,
+    "gasoleoA": 1.768,
+    "estacionesG95": 387,
+    "estacionesGasA": 112
+  },
+  {
+    "fecha": "23-11-2026",
+    "gasolina95_E5": 1.559,
+    "gasoleoA": 1.76,
+    "estacionesG95": 389,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "24-11-2026",
+    "gasolina95_E5": 1.549,
+    "gasoleoA": 1.753,
+    "estacionesG95": 389,
+    "estacionesGasA": 113
+  },
+  {
+    "fecha": "25-11-2026",
+    "gasolina95_E5": 1.536,
+    "gasoleoA": 1.74,
+    "estacionesG95": 392,
+    "estacionesGasA": 115
+  },
+  {
+    "fecha": "26-11-2026",
+    "gasolina95_E5": 1.524,
+    "gasoleoA": 1.734,
+    "estacionesG95": 391,
+    "estacionesGasA": 115
+  },
+  {
+    "fecha": "27-11-2026",
+    "gasolina95_E5": 1.514,
+    "gasoleoA": 1.731,
+    "estacionesG95": 389,
+    "estacionesGasA": 114
+  },
+  {
+    "fecha": "28-11-2026",
+    "gasolina95_E5": 1.508,
+    "gasoleoA": 1.723,
+    "estacionesG95": 389,
+    "estacionesGasA": 114
+  },
+  {
+    "fecha": "29-11-2026",
+    "gasolina95_E5": 1.504,
+    "gasoleoA": 1.719,
+    "estacionesG95": 389,
+    "estacionesGasA": 114
+  },
+  {
+    "fecha": "30-11-2026",
+    "gasolina95_E5": 1.494,
+    "gasoleoA": 1.712,
+    "estacionesG95": 389,
+    "estacionesGasA": 114
+  },
+  {
+    "fecha": "01-12-2026",
+    "gasolina95_E5": 1.486,
+    "gasoleoA": 1.705,
+    "estacionesG95": 387,
+    "estacionesGasA": 114
+  },
+  {
+    "fecha": "02-12-2026",
+    "gasolina95_E5": 1.482,
+    "gasoleoA": 1.696,
+    "estacionesG95": 391,
+    "estacionesGasA": 115
   }
 ]

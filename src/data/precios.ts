@@ -292,40 +292,40 @@ export const HOY_EXTREMADURA = {
 
 // Endpoints oficiales MITECO
 export const API_MITECO = {
-  baseUrl: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes",
+  baseUrl: "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes",
   endpoints: [
     {
       nombre: "Estaciones de Extremadura en tiempo real (CCAA 11)",
       metodo: "GET",
-      url: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11",
+      url: "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11",
       descripcion: "Devuelve todas las gasolineras activas hoy en Extremadura con precios vigentes de Gasolina 95 E5, Gasóleo A, coordenadas, horario y rótulo.",
       formato: "JSON / XML"
     },
     {
       nombre: "Estaciones de la provincia de Badajoz hoy (ID 06)",
       metodo: "GET",
-      url: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/06",
+      url: "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/06",
       descripcion: "Filtra exclusivamente las estaciones de servicio situadas en los municipios de la provincia de Badajoz.",
       formato: "JSON / XML"
     },
     {
       nombre: "Estaciones de la provincia de Cáceres hoy (ID 10)",
       metodo: "GET",
-      url: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/10",
+      url: "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/10",
       descripcion: "Filtra exclusivamente las estaciones de servicio situadas en los municipios de la provincia de Cáceres.",
       formato: "JSON / XML"
     },
     {
       nombre: "Histórico por Fecha, CCAA y Producto (Serie 2025-2026)",
       metodo: "GET",
-      url: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/{DD-MM-YYYY}/11/{ID_PRODUCTO}",
+      url: "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/{DD-MM-YYYY}/11/{ID_PRODUCTO}",
       descripcion: "Permite reconstruir la serie histórica día a día para Gasolina 95 E5 (ID_PRODUCTO = 1) y Gasóleo A (ID_PRODUCTO = 3) en Extremadura.",
       formato: "JSON / XML"
     },
     {
       nombre: "Histórico por Fecha, Provincia y Producto",
       metodo: "GET",
-      url: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/{DD-MM-YYYY}/{06|10}/{1|3}",
+      url: "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/{DD-MM-YYYY}/{06|10}/{1|3}",
       descripcion: "Endpoint utilizado por nuestros scripts en /scripts para extraer las series provinciales comparadas de Badajoz (06) y Cáceres (10).",
       formato: "JSON / XML"
     }

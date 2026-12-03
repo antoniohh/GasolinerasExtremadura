@@ -16,11 +16,12 @@ En España, la publicación de precios de venta al público de carburantes está
 
 ## 2. Características del Servicio REST
 
-- **URL Base:** `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes`
+- **URL Base:** `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes`
+- **Documentación oficial (`/help`):** `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/help`
 - **Protocolo:** HTTPS
 - **Método HTTP:** `GET`
 - **Autenticación:** Ninguna (acceso público sin API Key ni cabeceras privadas).
-- **Formatos disponibles:** JSON (`Accept: application/json`) o XML.
+- **Formatos disponibles:** XML por defecto o JSON especificando explícitamente la cabecera HTTP `Accept: application/json`.
 - **Frecuencia de actualización en Combustible Extremadura:** El workflow `.github/workflows/deploy.yml` ejecuta cada mañana a las **06:00 AM (Europe/Madrid)** el script `scripts/actualizar_precios_hoy.mjs`, consolidando los datos de las 422 estaciones de servicio de Extremadura para que a las 07:00 AM estén publicados.
 
 ---
@@ -32,7 +33,7 @@ En España, la publicación de precios de venta al público de carburantes está
 - **ID de Extremadura:** `11`
 - **URL completa:**
   ```text
-  https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11
+  https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11
   ```
 
 ### 3.2. Estaciones de la Provincia de Badajoz
@@ -40,7 +41,7 @@ En España, la publicación de precios de venta al público de carburantes está
 - **ID de Badajoz:** `06`
 - **URL completa:**
   ```text
-  https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/06
+  https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/06
   ```
 
 ### 3.3. Estaciones de la Provincia de Cáceres
@@ -48,7 +49,7 @@ En España, la publicación de precios de venta al público de carburantes está
 - **ID de Cáceres:** `10`
 - **URL completa:**
   ```text
-  https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/10
+  https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/10
   ```
 
 ---
@@ -66,14 +67,14 @@ Para construir y actualizar la serie histórica 2025–2026 (`historico_extremad
 - **Ruta:** `/EstacionesTerrestresHist/FiltroCCAAProducto/{FECHA}/{ID_CCAA}/{ID_PRODUCTO}`
 - **Ejemplo (Gasolina 95 E5 en Extremadura):**
   ```text
-  https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/02-11-2026/11/1
+  https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroCCAAProducto/02-11-2026/11/1
   ```
 
 ### 4.2. Histórico por Provincia y Producto
 - **Ruta:** `/EstacionesTerrestresHist/FiltroProvinciaProducto/{FECHA}/{ID_PROVINCIA}/{ID_PRODUCTO}`
 - **Ejemplo (Gasóleo A en Badajoz - Provincia 06):**
   ```text
-  https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/02-11-2026/06/4
+  https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/02-11-2026/06/4
   ```
 
 ---

@@ -1,5 +1,5 @@
 // Service Worker para Gasolineras Extremadura (PWA y caché offline de activos esenciales)
-const CACHE_NAME = "combustible-ex-v1.4.1";
+const CACHE_NAME = "combustible-ex-v1.4.2";
 const STATIC_ASSETS = [
   "/",
   "/aviso-legal/",

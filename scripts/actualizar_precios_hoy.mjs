@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 const URL_MITECO_EXTREMADURA =
-  'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11';
+  'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11';
 
 const PRINCIPALES_MUNICIPIOS = [
   'Badajoz',
@@ -175,6 +175,11 @@ async function main() {
 
     if (!res.ok) {
       throw new Error(`HTTP ${res.status} al consultar MITECO`);
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.toLowerCase().includes('json')) {
+      throw new Error(`Respuesta inesperada de MITECO (Content-Type: ${contentType || 'desconocido'}; se requiere application/json)`);
     }
 
     const raw = await res.json();

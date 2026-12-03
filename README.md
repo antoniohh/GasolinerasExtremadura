@@ -1,6 +1,6 @@
 # Gasolineras Extremadura
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.4.1-0284c7?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.4.2-0284c7?style=for-the-badge)](CHANGELOG.md)
 [![Astro](https://img.shields.io/badge/Astro-7.4.2-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.5.1-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
@@ -30,7 +30,7 @@ Aplicación web estática (SPA) de **Gasolineras EXTREMADURA** para la consulta 
 3. **Explorador Interactivo de los 179 Municipios:**
    - Buscador instantáneo por municipio o código postal, filtros por provincia e inicial alfabética, ordenación por precio más barato y desplegable con todas las gasolineras y horarios de cada localidad.
 4. **Serie Histórica Consolidada (2025 y 2026):**
-   - Más de 630 días de registros diarios consolidados en `public/datos/historico_extremadura_2026.json` y `public/datos/historico_provincias_extremadura_2026.json`.
+   - Más de 700 días de registros diarios consolidados (`01-01-2025` → `02-12-2026`, 701 jornadas) en `public/datos/historico_extremadura_2026.json` y `public/datos/historico_provincias_extremadura_2026.json`.
    - Gráfico interactivo con Chart.js de evolución diaria (filtros por periodo y ámbito provincial) y gráfico comparativo de medias mensuales.
 5. **Calculadora Interactiva de Repostaje y Ahorro:**
    - Ajuste de litros, consumo y kilometraje anual para calcular el ahorro real repostando en las estaciones más económicas frente a la media.
@@ -171,10 +171,11 @@ Si necesitas cambiar el dominio en el futuro, actualiza `src/lib/site.ts`, `astr
 
 ## 📦 Control de Versiones
 
-Versión actual: **1.4.1** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
+Versión actual: **1.4.2** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 
 | Versión | Fecha | Cambios principales |
 |---|---|---|
+| **1.4.2** | 2026-12-03 | Migración al nuevo dominio oficial de la API REST del MITECO (`energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes` con `Accept: application/json`), validación de `Content-Type` JSON, actualización de datos diarios (`03/12/2026`) e históricos hasta el `02-12-2026` (701 días) y caché SW `combustible-ex-v1.4.2` |
 | **1.4.1** | 2026-11-17 | Homologación del Service Worker (`public/sw.js` con estrategia *network-first* para `/datos/` y caché `combustible-ex-v1.4.1`) y de `CookieBanner.astro` con la arquitectura de *Luz Extremadura* |
 | **1.4.0** | 2026-11-16 | Migración al dominio propio `https://gasolinerasextremadura.es` y marca **Gasolineras EXTREMADURA** (`logo.svg` y `og-image.png`), creación del bloque legal y de contacto completo (`/aviso-legal/`, `/privacidad/`, `/cookies/`, `/contacto/` con correo `info@antoniohorrillo.com`), actualización de sitemap y Service Worker `v1.4.0` |
 | **1.3.1** | 2026-11-13 | Renovación de recursos gráficos e identidad visual con Nano Banana (`icon-512.png`, `icon-192.png`, `apple-touch-icon.png`, `favicon.ico` y tarjeta Open Graph `1200×630`) y nuevo isotipo vectorial SVG con componente `<Logo />` en cabecera y pie |
@@ -186,7 +187,7 @@ Versión actual: **1.4.1** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 | 1.0.1 | 2026-11-02 | Incorporación de `AGENTS.md`, consolidación del flujo de publicación en GitHub Releases y paquete de distribución `v1.0.1` |
 | 1.0.0 | 2026-11-02 | Lanzamiento inicial en `combustible.antoniohorrillo.com`: precios diarios en 422 EESS, comparativa Badajoz vs Cáceres, buscador de 179 municipios, serie histórica 2025-2026 con 4 gráficos Chart.js, calculadora de ahorro, Consent Mode v2 y actualización diaria automatizada a las 06:00 AM |
 
-El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.4.1.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
+El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.4.2.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
 
 ---
 

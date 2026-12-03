@@ -43,7 +43,7 @@ function generarRangoFechas(inicioStr, finStr) {
 
 // Obtener precios por fecha, provincia y producto
 async function obtenerPrecios(fecha, idProvincia, idProducto) {
-  const url = `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/${fecha}/${idProvincia}/${idProducto}`;
+  const url = `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvinciaProducto/${fecha}/${idProvincia}/${idProducto}`;
 
   try {
     const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
