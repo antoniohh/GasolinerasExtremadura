@@ -417,8 +417,8 @@ async function inicializarGraficosHistoricos() {
 
   try {
     const [resExt, resProv] = await Promise.all([
-      fetch("/datos/historico_extremadura_2026.json"),
-      fetch("/datos/historico_provincias_extremadura_2026.json")
+      fetch("/datos/historico_extremadura_2026.json", { cache: "no-cache" }),
+      fetch("/datos/historico_provincias_extremadura_2026.json", { cache: "no-cache" })
     ]);
 
     if (!resExt.ok || !resProv.ok) return;

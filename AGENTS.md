@@ -38,6 +38,9 @@ Este documento define las reglas operativas, de arquitectura y de publicación d
 - `scripts/actualizar_precios_hoy.mjs` (`npm run actualizar:hoy`) descarga las estaciones de servicio activas de Extremadura (~440 EESS), valida que la respuesta tenga `Content-Type` JSON, calcula las medias de Extremadura, Badajoz, Cáceres, las 16 localidades principales y los municipios con surtidor (~184 municipios), y guarda el resultado tanto en `src/data/hoy_extremadura.json` como en `public/datos/hoy_extremadura.json`.
 - `scripts/actualizar_historico_mes.mjs` (`npm run historico:mes`) actualiza incrementalmente las series históricas 2025–2026 (`historico_extremadura_2026.json` y `historico_provincias_extremadura_2026.json`).
 - El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente todos los días a las **06:00 AM (Europe/Madrid)** y en cada `push` a `main`.
+- **Frescura de datos y PWA (`public/sw.js`, `src/pages/datos/version.json.ts` y `src/layouts/BaseLayout.astro`):**
+  - El Service Worker debe servir siempre **navegación HTML y `/datos/` con estrategia `network-first` + `{ cache: "no-cache" }`** (nunca `cache-first` para `/`, ya que los precios diarios están incrustados en el HTML estático), reservando la caché únicamente como respaldo offline y dejando `/datos/version.json` como *network-only*.
+  - El cliente registra `/sw.js` con `{ updateViaCache: "none" }` y comprueba `/datos/version.json` al cargar, al volver a primer plano (`visibilitychange`) y en `pageshow` (`bfcache`) para recargar automáticamente una sola vez (protegido por `sessionStorage`) cuando exista una `fechaMiteco` más reciente.
 
 ---
 

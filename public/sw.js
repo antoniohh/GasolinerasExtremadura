@@ -1,11 +1,6 @@
-// Service Worker para Gasolineras Extremadura (PWA y caché offline de activos esenciales)
-const CACHE_NAME = "combustible-ex-v1.4.2";
+// Service Worker para Gasolineras Extremadura (PWA, revalidación automática y respaldo offline)
+const CACHE_NAME = "combustible-ex-v1.4.3";
 const STATIC_ASSETS = [
-  "/",
-  "/aviso-legal/",
-  "/privacidad/",
-  "/cookies/",
-  "/contacto/",
   "/site.webmanifest",
   "/assets/logo.svg",
   "/assets/favicon.svg",
@@ -40,23 +35,48 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  // Para datos JSON de precios: estrategia network-first con fallback a caché
-  if (event.request.url.includes("/datos/")) {
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Endpoint ligero de versión: siempre solo red para detectar publicaciones nuevas al instante
+  if (url.pathname === "/datos/version.json") {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request))
+      fetch(event.request.url, { cache: "no-cache", credentials: "same-origin" })
     );
     return;
   }
 
-  // Para el resto de activos: stale-while-revalidate / cache-first
+  const isHtmlNavigation =
+    event.request.mode === "navigate" ||
+    (event.request.headers.get("accept") || "").includes("text/html");
+
+  // Navegación HTML y datos JSON (/datos/): siempre network-first con revalidación ETag (no-cache)
+  if (isHtmlNavigation || url.pathname.startsWith("/datos/")) {
+    const cacheKey = isHtmlNavigation ? url.pathname : event.request;
+    event.respondWith(
+      fetch(event.request.url, { cache: "no-cache", credentials: "same-origin" })
+        .then((response) => {
+          if (isHtmlNavigation && response && response.redirected) {
+            return Response.redirect(response.url, 302);
+          }
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(cacheKey).then((cached) => {
+            if (cached) return cached;
+            if (isHtmlNavigation) return caches.match("/");
+            return Response.error();
+          })
+        )
+    );
+    return;
+  }
+
+  // Resto de activos estáticos del mismo origen (/_astro/*, /assets/*, iconos): stale-while-revalidate
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

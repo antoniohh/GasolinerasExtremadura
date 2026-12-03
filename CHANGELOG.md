@@ -2,6 +2,22 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.4.3] — 2026-12-03
+
+Resolución integral de la caché obsoleta en navegador y en la PWA instalada en Android: el HTML y los datos diarios se sirven ahora siempre con estrategia **`network-first` + revalidación `ETag` (`cache: "no-cache"`)**, incorporando además un endpoint ligero `/datos/version.json` y auto-recarga transparente al reabrir la aplicación cuando existe una publicación más reciente del MITECO.
+
+### Corregido y Mejorado
+
+- **Service Worker con `network-first` para HTML y `/datos/` ([`public/sw.js`](public/sw.js))**:
+  - Elevación de `CACHE_NAME` a `combustible-ex-v1.4.3` y retirada de `/` de `STATIC_ASSETS` para evitar servir un HTML congelado de días anteriores en la primera visita.
+  - Estrategia **`network-first` con `{ cache: "no-cache" }`** tanto para navegaciones HTML (`mode === "navigate"` / `text/html`) como para `/datos/`, revalidando siempre el `ETag` de GitHub Pages y conservando la caché exclusivamente como respaldo offline.
+  - Gestión segura de redirecciones en navegación (`Response.redirect`) y exclusión de peticiones de origen externo.
+  - Tratamiento **solo red (`network-only`)** para `/datos/version.json` para garantizar la detección inmediata de nuevos despliegues.
+- **Auto-actualización transparente para navegador y PWA en Android ([`src/pages/datos/version.json.ts`](src/pages/datos/version.json.ts), [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro) y [`src/scripts/spa.ts`](src/scripts/spa.ts))**:
+  - Nuevo endpoint estático [`/datos/version.json`](src/pages/datos/version.json.ts) (~80 bytes) generado en compilación con la misma `fechaMiteco` incrustada en el HTML.
+  - Registro del Service Worker con `{ updateViaCache: "none" }`, comprobación automática de frescura al cargar, al volver a primer plano (`visibilitychange`) y al restaurar desde `bfcache` (`pageshow`), y recarga automática protegida contra bucles mediante `sessionStorage` cuando cambia `fechaMiteco` o el controlador del SW (`controllerchange`).
+  - Revalidación `{ cache: "no-cache" }` añadida también en la carga cliente de los JSON históricos en [`src/scripts/spa.ts`](src/scripts/spa.ts).
+
 ## [1.4.2] — 2026-12-03
 
 Migración integral al nuevo dominio oficial de la API REST de Precios de Carburantes del MITECO (`https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes`) tras el cierre del antiguo host `sedeaplicaciones.minetur.gob.es` (`HTTP 503`), actualización completa de los datos diarios y de las series históricas 2025–2026 hasta el `02-12-2026` (**701 días**), y renovación de la caché del Service Worker (`combustible-ex-v1.4.2`).

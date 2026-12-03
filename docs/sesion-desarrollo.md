@@ -214,3 +214,10 @@ GasolinerasExtremadura/
 - Refresco de precios del día (`03/12/2026`: 441 estaciones en 184 municipios) y actualización incremental de 63 días en las series históricas (`01-10-2026` → `02-12-2026`), alcanzando **701 días consolidados** en `historico_extremadura_2026.json` y `historico_provincias_extremadura_2026.json`.
 - Actualización de `public/sw.js` a `CACHE_NAME = "combustible-ex-v1.4.2"` y renovación de `<lastmod>` en `public/sitemap.xml` (`2026-12-03`).
 - Empaquetado final en `release/combustible-extremadura-v1.4.2.zip`, `release/combustible-extremadura-v1.4.2.zip.sha256` y `release/RELEASE_NOTES_v1.4.2.md`.
+
+### 5.12. Release `v1.4.3` (2026-12-03) — Frescura Automática de Datos en Navegador y PWA Android
+- Refactorización de `public/sw.js` (`CACHE_NAME = "combustible-ex-v1.4.3"`): retirada de `/` de `STATIC_ASSETS`, aplicación de `network-first` con `{ cache: "no-cache" }` para navegación HTML (`mode === "navigate"`) y `/datos/` (revalidación inmediata de `ETag` en GitHub Pages con respaldo offline), modo *network-only* para `/datos/version.json` y manejo seguro de redirecciones.
+- Creación del endpoint estático ligero `src/pages/datos/version.json.ts` (`/datos/version.json`) sincronizado en compilación con `HOY_EXTREMADURA.fechaMiteco`.
+- Incorporación en `src/layouts/BaseLayout.astro` del registro del SW con `{ updateViaCache: "none" }` y comprobación automática de frescura en `load`, `visibilitychange`, `pageshow` y `controllerchange`, con recarga automática segura anti-bucle mediante `sessionStorage` para que tanto la web como la PWA instalada en Android muestren siempre el día actual sin necesidad de pulsar F5.
+- Revalidación `{ cache: "no-cache" }` añadida en la carga de los históricos en `src/scripts/spa.ts`.
+- Empaquetado final en `release/combustible-extremadura-v1.4.3.zip`, `release/combustible-extremadura-v1.4.3.zip.sha256` y `release/RELEASE_NOTES_v1.4.3.md`.
