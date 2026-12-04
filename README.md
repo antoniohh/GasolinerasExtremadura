@@ -1,6 +1,6 @@
 # Gasolineras Extremadura
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.4.3-0284c7?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.0-0284c7?style=for-the-badge)](CHANGELOG.md)
 [![Astro](https://img.shields.io/badge/Astro-7.4.2-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.5.1-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
@@ -18,15 +18,13 @@ Aplicación web estática (SPA) de **Gasolineras EXTREMADURA** para la consulta 
 
 ## 🎯 Características Principales
 
-1. **Cotización Diaria en Banners Compactos, Top 5 en Badajoz y Cáceres y Principales Localidades:**
-   - Captura diaria de las **422 estaciones de servicio** de Extremadura desde la API oficial del MITECO (`FiltroCCAA/11`).
+1. **Mapa Interactivo de Extremadura y Panel Unificado de Capitales (Badajoz / Cáceres):**
+   - Captura diaria de las **~441 estaciones de servicio** de Extremadura (con coordenadas GPS `lat`/`lon`) desde la API oficial del MITECO (`FiltroCCAA/11`).
    - Compilación automática todos los días a las **06:00 AM** mediante GitHub Actions (`.github/workflows/deploy.yml`) para que a primera hora de la mañana estén publicadas las tarifas del día.
-   - Banners compactos y directos de cotización media regional para **Gasolina 95 E5** y **Gasóleo A (Diésel)** con mínimo diario y coste de 50L.
-   - Dos paneles específicos para las capitales de provincia (**Badajoz Capital** con 41 EESS y **Cáceres Capital** con 15 EESS) con sus precios medios/mínimos y su **Top 5 hoy** (selector interactivo Diésel / Gasolina 95).
-   - Tabla en vivo de las **16 principales localidades de Extremadura** (Badajoz, Cáceres, Mérida, Plasencia, Don Benito, Almendralejo, Villanueva de la Serena, Navalmoral de la Mata, Zafra, Montijo, Trujillo, Villafranca de los Barros, Miajadas, Coria, Olivenza y Jerez de los Caballeros).
-2. **Comparativa Hoy Badajoz vs. Cáceres (Veredicto y Cara a Cara):**
-   - Veredicto superior territorial directo con la brecha por litro y el ahorro estimado por depósito entre ambas provincias.
-   - Duelo cara a cara simplificado con medias, mínimos y tablas de las 5 estaciones más económicas de cada provincia.
+   - **Panel unificado de capitales** (izquierda en escritorio, debajo del mapa en móvil) con selectores segmentados de **Capital** (`Badajoz` por defecto | `Cáceres`) y **Combustible** (`Diésel` por defecto | `Gasolina 95`), KPIs de media/mínimo y Top 5 interactivo conectado al mapa.
+   - **Mapa interactivo con Leaflet + OpenStreetMap** (derecha en escritorio, primero en móvil) que muestra todas las gasolineras coloreadas por percentiles reales del día, zoom con rueda del ratón, enfoque rápido (`Extremadura | Badajoz | Cáceres`) y popup con precios, horario y ruta en Google Maps.
+2. **Precio Hoy en las 16 Principales Localidades (`#principales-localidades`):**
+   - Sección dedicada sobre fondo claro con las medias, mínimos y surtidor más económico hoy en las 16 principales ciudades y cabeceras comarcales (Badajoz, Cáceres, Mérida, Plasencia, Don Benito, Almendralejo, Villanueva de la Serena, Navalmoral de la Mata, Zafra, Montijo, Trujillo, Villafranca de los Barros, Miajadas, Coria, Olivenza y Jerez de los Caballeros).
 3. **Explorador Interactivo de los 179 Municipios:**
    - Buscador instantáneo por municipio o código postal, filtros por provincia e inicial alfabética, ordenación por precio más barato y desplegable con todas las gasolineras y horarios de cada localidad.
 4. **Serie Histórica Consolidada (2025 y 2026):**
@@ -173,10 +171,11 @@ Si necesitas cambiar el dominio en el futuro, actualiza `src/lib/site.ts`, `astr
 
 ## 📦 Control de Versiones
 
-Versión actual: **1.4.3** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
+Versión actual: **1.5.0** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 
 | Versión | Fecha | Cambios principales |
 |---|---|---|
+| **1.5.0** | 2026-12-04 | Mapa interactivo Leaflet de las ~441 gasolineras de Extremadura (con coordenadas MITECO, percentiles por combustible y zoom con rueda), panel unificado Badajoz/Cáceres Capital (Badajoz y Diésel por defecto), traslado de «Principales Localidades» a sección dedicada (`#principales-localidades`), retirada de `#comparativa-provincias` y banners regionales, mini chip de cobertura en el navbar y SW `combustible-ex-v1.5.0` |
 | **1.4.3** | 2026-12-03 | Estrategia `network-first` + `{ cache: "no-cache" }` para HTML y `/datos/` en `public/sw.js` (`combustible-ex-v1.4.3`), endpoint ligero `/datos/version.json` y auto-recarga transparente en navegador y PWA Android al detectar nuevos datos del MITECO (`visibilitychange`, `pageshow` y `controllerchange`) |
 | **1.4.2** | 2026-12-03 | Migración al nuevo dominio oficial de la API REST del MITECO (`energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes` con `Accept: application/json`), validación de `Content-Type` JSON, actualización de datos diarios (`03/12/2026`) e históricos hasta el `02-12-2026` (701 días) y caché SW `combustible-ex-v1.4.2` |
 | **1.4.1** | 2026-11-17 | Homologación del Service Worker (`public/sw.js` con estrategia *network-first* para `/datos/` y caché `combustible-ex-v1.4.1`) y de `CookieBanner.astro` con la arquitectura de *Luz Extremadura* |
@@ -190,7 +189,7 @@ Versión actual: **1.4.3** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 | 1.0.1 | 2026-11-02 | Incorporación de `AGENTS.md`, consolidación del flujo de publicación en GitHub Releases y paquete de distribución `v1.0.1` |
 | 1.0.0 | 2026-11-02 | Lanzamiento inicial en `combustible.antoniohorrillo.com`: precios diarios en 422 EESS, comparativa Badajoz vs Cáceres, buscador de 179 municipios, serie histórica 2025-2026 con 4 gráficos Chart.js, calculadora de ahorro, Consent Mode v2 y actualización diaria automatizada a las 06:00 AM |
 
-El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.4.3.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
+El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.5.0.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
 
 ---
 

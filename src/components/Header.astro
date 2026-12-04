@@ -27,13 +27,13 @@ import Logo from "./Logo.astro";
       <!-- Navegación Desktop en el orden exacto de secciones -->
       <nav aria-label="Navegación principal" class="hidden xl:flex items-center gap-1">
         <a href="/#precios-hoy" class="px-2.5 py-2 text-xs font-semibold text-slate-700 hover:text-sky-700 hover:bg-slate-100 rounded-lg transition-colors">
-          Hoy y Localidades
+          Precios Hoy
         </a>
-        <a href="/#comparativa-provincias" class="px-2.5 py-2 text-xs font-semibold text-slate-700 hover:text-sky-700 hover:bg-slate-100 rounded-lg transition-colors">
-          Badajoz vs Cáceres
+        <a href="/#principales-localidades" class="px-2.5 py-2 text-xs font-semibold text-slate-700 hover:text-sky-700 hover:bg-slate-100 rounded-lg transition-colors">
+          Principales Localidades
         </a>
         <a href="/#todas-las-poblaciones" class="px-2.5 py-2 text-xs font-semibold text-slate-700 hover:text-sky-700 hover:bg-slate-100 rounded-lg transition-colors">
-          179 Municipios
+          {HOY_EXTREMADURA.totalMunicipiosConEstacion} Municipios
         </a>
         <a href="/#historico" class="px-2.5 py-2 text-xs font-semibold text-slate-700 hover:text-sky-700 hover:bg-slate-100 rounded-lg transition-colors">
           Histórico 2025-2026
@@ -46,11 +46,13 @@ import Logo from "./Logo.astro";
         </a>
       </nav>
 
-      <!-- Estado de sincronización diaria 06:00 AM -->
-      <div class="hidden sm:flex items-center gap-2 shrink-0">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-50 border border-emerald-300/80 rounded-full text-xs font-semibold text-emerald-900">
+      <!-- Mini chip de cobertura diaria en el navbar -->
+      <div class="hidden sm:flex items-center shrink-0">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-300/80 rounded-full text-[11px] font-semibold text-emerald-900 num-tabular">
           <span class="pulse-dot"></span>
-          <span>Hoy · {HOY_EXTREMADURA.extremadura.totalEstaciones} gasolineras</span>
+          <span>{HOY_EXTREMADURA.extremadura.totalEstaciones} gasolineras</span>
+          <span class="text-emerald-600/70" aria-hidden="true">·</span>
+          <span>{HOY_EXTREMADURA.totalMunicipiosConEstacion} municipios</span>
         </div>
       </div>
 
@@ -76,13 +78,13 @@ import Logo from "./Logo.astro";
   <!-- Menú Móvil desplegable -->
   <div id="mobile-menu" class="hidden xl:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
     <a href="/#precios-hoy" class="block px-3 py-2 rounded-md text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-sky-700">
-      Precio de Hoy y Principales Localidades
+      Precio de Hoy y Capitales
     </a>
-    <a href="/#comparativa-provincias" class="block px-3 py-2 rounded-md text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-sky-700">
-      Comparativa Hoy: Badajoz vs Cáceres
+    <a href="/#principales-localidades" class="block px-3 py-2 rounded-md text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-sky-700">
+      Principales Localidades
     </a>
     <a href="/#todas-las-poblaciones" class="block px-3 py-2 rounded-md text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-sky-700">
-      Buscador de los 179 Municipios
+      Buscador de los {HOY_EXTREMADURA.totalMunicipiosConEstacion} Municipios
     </a>
     <a href="/#historico" class="block px-3 py-2 rounded-md text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-sky-700">
       Evolución Histórica 2025 y 2026

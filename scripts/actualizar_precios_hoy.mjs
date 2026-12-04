@@ -283,6 +283,7 @@ async function main() {
         estaciones: listaEst
           .sort((a, b) => (a.gasoleoA ?? 99) - (b.gasoleoA ?? 99))
           .map(e => ({
+            ideess: e.ideess,
             rotulo: e.rotulo,
             direccion: e.direccion,
             localidad: e.localidad,
@@ -292,7 +293,9 @@ async function main() {
             gasolina95: e.gasolina95,
             gasoleoA: e.gasoleoA,
             gasoleoPremium: e.gasoleoPremium,
-            gasolina98: e.gasolina98
+            gasolina98: e.gasolina98,
+            lat: e.lat,
+            lon: e.lon
           }))
       });
     }

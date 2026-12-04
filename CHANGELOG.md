@@ -2,6 +2,24 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.5.0] — 2026-12-04
+
+Rediseño de la portada con **mapa interactivo de todas las gasolineras de Extremadura** (Leaflet + OpenStreetMap en tema oscuro), **panel unificado de Badajoz y Cáceres Capital** con selectores de capital y combustible (por defecto **Badajoz** y **Diésel**), promoción de **Principales Localidades** a sección propia y simplificación editorial del Hero y del navbar.
+
+### Añadido y Mejorado
+
+- **Mapa Interactivo de Gasolineras de Extremadura ([`src/pages/index.astro`](src/pages/index.astro), [`src/scripts/spa.ts`](src/scripts/spa.ts), [`src/styles/base.css`](src/styles/base.css), [`scripts/actualizar_precios_hoy.mjs`](scripts/actualizar_precios_hoy.mjs) y [`src/data/precios.ts`](src/data/precios.ts))**:
+  - Incorporación de `ideess`, `lat` y `lon` en cada estación dentro de `hoy_extremadura.json` (`441/441` estaciones con coordenadas reales del MITECO).
+  - Nuevo mapa interactivo con **Leaflet** (`L.canvas`, zoom con rueda del ratón y cartografía OpenStreetMap en tema oscuro sin API key) situado a la derecha en escritorio y en primera posición en móvil (`order-1 lg:order-2`).
+  - Marcadores coloreados por percentiles reales del día (**baratas** ≤ P25 en verde, **media** en ámbar, **caras** ≥ P75 en rojo) sincronizados con el selector de combustible, botones de enfoque rápido (`Extremadura | Badajoz | Cáceres`) y popup interactivo con ambos precios, horario y enlace directo a Google Maps.
+- **Panel Unificado de Capitales Badajoz / Cáceres ([`src/pages/index.astro`](src/pages/index.astro) y [`src/scripts/spa.ts`](src/scripts/spa.ts))**:
+  - Fusión de las dos cajas de capitales en un único panel con selectores segmentados de **Capital** (`Badajoz` por defecto | `Cáceres`) y **Combustible** (`Diésel` por defecto | `Gasolina 95`), tarjetas KPI de media/mínimo, Top 5 interactivo que vuela a la estación seleccionada en el mapa, coste medio de 50L y acceso directo a todas las estaciones de la capital.
+  - Altura armonizada de ambas cajas (`min-h-[420px] sm:min-h-[500px] lg:min-h-[560px]` en el lienzo del mapa, ~660 px totales en escritorio).
+- **Reestructuración de Secciones y Cabecera Compacta ([`src/pages/index.astro`](src/pages/index.astro), [`src/components/Header.astro`](src/components/Header.astro), [`src/components/Footer.astro`](src/components/Footer.astro) y [`public/sw.js`](public/sw.js))**:
+  - Retirada de la sección `#comparativa-provincias` y de los dos banners regionales superiores del Hero; traslado de **«Precio Hoy en las Principales Localidades de Extremadura»** a la Sección 2 (`#principales-localidades`) sobre fondo claro con contraste AA/AAA.
+  - Simplificación del Hero manteniendo el titular `H1` en dos líneas y una entradilla compacta con fecha y registro MITECO; incorporación del mini chip dinámico `441 gasolineras · 184 municipios` en el navbar y sincronización de enlaces en cabecera y pie.
+  - Caché del Service Worker actualizada a `combustible-ex-v1.5.0`.
+
 ## [1.4.3] — 2026-12-03
 
 Resolución integral de la caché obsoleta en navegador y en la PWA instalada en Android: el HTML y los datos diarios se sirven ahora siempre con estrategia **`network-first` + revalidación `ETag` (`cache: "no-cache"`)**, incorporando además un endpoint ligero `/datos/version.json` y auto-recarga transparente al reabrir la aplicación cuando existe una publicación más reciente del MITECO.

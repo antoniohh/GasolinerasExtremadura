@@ -17,6 +17,7 @@ export interface EstacionResumen {
 }
 
 export interface EstacionMunicipio {
+  ideess?: string;
   rotulo: string;
   direccion: string;
   localidad: string;
@@ -27,6 +28,8 @@ export interface EstacionMunicipio {
   gasoleoA: number | null;
   gasoleoPremium: number | null;
   gasolina98: number | null;
+  lat?: number | null;
+  lon?: number | null;
 }
 
 export interface PoblacionDatos {

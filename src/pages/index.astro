@@ -15,7 +15,6 @@ const {
   totalMunicipiosConEstacion,
   extremadura,
   provincias,
-  comparativaHoy,
   principalesLocalidades,
   todasLasPoblaciones
 } = HOY_EXTREMADURA;
@@ -52,210 +51,303 @@ const LETRAS_MUNICIPIOS = [
 
 <BaseLayout>
   <!-- ============================================================
-       1. SECCIÓN PRINCIPAL: EL PRECIO DIARIO HOY + PRINCIPALES LOCALIDADES
+       1. SECCIÓN PRINCIPAL: EL PRECIO DIARIO HOY + CAPITALES
        ============================================================ -->
-  <section id="precios-hoy" class="scroll-mt-16 sm:scroll-mt-20 bg-slate-900 text-white pt-10 pb-16 lg:pt-14 lg:pb-20 border-b border-slate-800">
+  <section id="precios-hoy" class="scroll-mt-16 sm:scroll-mt-20 bg-slate-900 text-white pt-6 pb-12 lg:pt-8 lg:pb-14 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-      <!-- Cabecera Principal (H1 directo, metadatos debajo) -->
-      <div class="max-w-4xl mb-10">
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
+      <!-- Cabecera Principal compacta -->
+      <div class="max-w-4xl mb-5">
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight mb-2.5">
           Precio del Combustible en Extremadura Hoy
         </h1>
-        <p class="text-base sm:text-lg text-slate-200 leading-relaxed mb-5">
-          Cotización diaria de <strong class="text-sky-300 font-bold">Gasolina 95 E5</strong> y <strong class="text-amber-300 font-bold">Gasóleo A (Diésel)</strong> en las {extremadura.totalEstaciones} estaciones de servicio de Badajoz y Cáceres. Datos oficiales actualizados cada mañana a las 06:00h para que antes de salir a las 07:00h conozcas dónde repostar más barato.
+        <p class="text-sm sm:text-base text-slate-300 leading-snug">
+          Precios oficiales de <strong class="text-sky-300 font-semibold">Gasolina 95</strong> y <strong class="text-amber-300 font-semibold">Gasóleo A</strong> en Badajoz y Cáceres · <strong class="text-emerald-300 font-semibold">{fechaLegible}</strong> <span class="text-slate-400 num-tabular">(MITECO {fechaMiteco})</span>.
         </p>
-        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-600/60 text-emerald-200">
-            <span class="pulse-dot"></span>
-            <span>Datos de hoy: {fechaLegible}</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 num-tabular">
-            <span>Registro MITECO: {fechaMiteco}</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-sky-200 num-tabular">
-            <span>{extremadura.totalEstaciones} gasolineras en {totalMunicipiosConEstacion} municipios</span>
-          </span>
-        </div>
       </div>
 
-      <!-- Banners de Cotización Media Hoy en Extremadura (Gasolina 95 E5 y Gasóleo A) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+      <!-- PANEL UNIFICADO DE CAPITALES (IZQUIERDA) + MAPA INTERACTIVO DE EXTREMADURA (DERECHA) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-        <!-- Banner Gasolina 95 E5 -->
-        <div class="rounded-xl bg-slate-950/85 border border-sky-500/40 p-4 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2.5 shadow-sm">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
-              <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Gasolina 95 E5</h2>
-              <span class="text-[11px] font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-full num-tabular">
-                {extremadura.estacionesGasolina95} EESS
-              </span>
-            </div>
-            <div class="flex items-baseline gap-1.5 shrink-0">
-              <span class="text-xs text-sky-300 font-semibold hidden sm:inline">Media hoy:</span>
-              <span class="text-2xl sm:text-3xl font-black text-white num-tabular">
-                {fmtPrecio(extremadura.mediaGasolina95)}
-              </span>
-              <span class="text-xs font-bold text-sky-300">€/L</span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2 border-t border-slate-800/80 text-xs text-slate-300">
-            <div class="truncate">
-              <span class="text-emerald-400 font-semibold">Mín. regional:</span>
-              <strong class="text-white num-tabular font-bold ml-1">{fmtPrecio(extremadura.minGasolina95?.precio)} €/L</strong>
-              <span class="text-slate-400 text-[11px] ml-1 truncate">({extremadura.minGasolina95?.rotulo} · {extremadura.minGasolina95?.municipio})</span>
-            </div>
-            <div class="shrink-0 text-slate-400 text-[11px] num-tabular">
-              Depósito 50L: <strong class="text-slate-200 font-semibold">{fmtPrecio(extremadura.costeDeposito50L.gasolina95Media, 2)} €</strong>
-            </div>
-          </div>
-        </div>
-
-        <!-- Banner Gasóleo A (Diésel) -->
-        <div class="rounded-xl bg-slate-950/85 border border-amber-500/40 p-4 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2.5 shadow-sm">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-              <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Gasóleo A (Diésel)</h2>
-              <span class="text-[11px] font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-full num-tabular">
-                {extremadura.estacionesGasoleoA} EESS
-              </span>
-            </div>
-            <div class="flex items-baseline gap-1.5 shrink-0">
-              <span class="text-xs text-amber-300 font-semibold hidden sm:inline">Media hoy:</span>
-              <span class="text-2xl sm:text-3xl font-black text-white num-tabular">
-                {fmtPrecio(extremadura.mediaGasoleoA)}
-              </span>
-              <span class="text-xs font-bold text-amber-300">€/L</span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2 border-t border-slate-800/80 text-xs text-slate-300">
-            <div class="truncate">
-              <span class="text-emerald-400 font-semibold">Mín. regional:</span>
-              <strong class="text-white num-tabular font-bold ml-1">{fmtPrecio(extremadura.minGasoleoA?.precio)} €/L</strong>
-              <span class="text-slate-400 text-[11px] ml-1 truncate">({extremadura.minGasoleoA?.rotulo} · {extremadura.minGasoleoA?.municipio})</span>
-            </div>
-            <div class="shrink-0 text-slate-400 text-[11px] num-tabular">
-              Depósito 50L: <strong class="text-slate-200 font-semibold">{fmtPrecio(extremadura.costeDeposito50L.gasoleoAMedia, 2)} €</strong>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- DOS CAJAS CAPITALES DE PROVINCIA: BADAJOZ CAPITAL Y CÁCERES CAPITAL (PRECIOS GASOLINA Y DIÉSEL + FORMATO TOP 5) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-14">
-
-        <!-- Caja 1: Badajoz Capital · Precios Gasolina y Diésel + Top 5 Más Baratas Hoy -->
-        <div data-top-group="badajoz-capital" class="rounded-2xl bg-slate-950/90 border border-sky-500/35 p-6 flex flex-col justify-between">
+        <!-- IZQUIERDA: Panel Unificado Badajoz / Cáceres Capital con Selectores de Ciudad y Combustible -->
+        <div
+          id="panel-capitales"
+          data-badajoz-count={badajozCiudad.numEstaciones}
+          data-caceres-count={caceresCiudad.numEstaciones}
+          class="order-2 lg:order-1 lg:col-span-5 rounded-2xl bg-slate-950/90 border border-slate-800 p-5 sm:p-6 flex flex-col justify-between"
+        >
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800 mb-4">
-              <div class="flex items-center gap-2.5">
-                <span class="w-3 h-3 rounded-full bg-sky-400"></span>
-                <h2 class="text-base font-bold text-white tracking-normal">
-                  Badajoz Capital · Top 5 Hoy
-                </h2>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-950 text-sky-200 border border-sky-700/60 num-tabular">
+            <!-- Cabecera del panel y selectores segmentados -->
+            <div class="pb-4 border-b border-slate-800 mb-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span id="capital-panel-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                  <h2 id="capital-panel-title" class="text-base sm:text-lg font-bold text-white tracking-tight truncate">
+                    Badajoz Capital · Top 5 Hoy
+                  </h2>
+                </div>
+                <span
+                  id="capital-panel-count"
+                  class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-950 text-sky-200 border border-sky-700/60 num-tabular shrink-0"
+                >
                   {badajozCiudad.numEstaciones} EESS
                 </span>
               </div>
 
-              <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="tablist" aria-label="Combustible Top 5 Badajoz Capital">
-                <button
-                  type="button"
-                  role="tab"
-                  data-group-tab="badajoz-cap-gasoleo"
-                  aria-selected="true"
-                  class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-amber-600 aria-selected:text-white transition-colors cursor-pointer"
-                >
-                  Diésel
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  data-group-tab="badajoz-cap-gasolina"
-                  aria-selected="false"
-                  class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-sky-600 aria-selected:text-white transition-colors cursor-pointer"
-                >
-                  Gasolina 95
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- Selector de Capital (por defecto: Badajoz) -->
+                <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="tablist" aria-label="Seleccionar capital">
+                  <button
+                    type="button"
+                    role="tab"
+                    data-capital-city="badajoz"
+                    aria-selected="true"
+                    class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-sky-600 aria-selected:text-white transition-colors cursor-pointer"
+                  >
+                    Badajoz
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-capital-city="caceres"
+                    aria-selected="false"
+                    class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-amber-600 aria-selected:text-white transition-colors cursor-pointer"
+                  >
+                    Cáceres
+                  </button>
+                </div>
+
+                <!-- Selector de Combustible (por defecto: Diésel) -->
+                <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="tablist" aria-label="Seleccionar combustible">
+                  <button
+                    type="button"
+                    role="tab"
+                    data-capital-fuel="gasoleo"
+                    aria-selected="true"
+                    class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-amber-600 aria-selected:text-white transition-colors cursor-pointer"
+                  >
+                    Diésel
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-capital-fuel="gasolina"
+                    aria-selected="false"
+                    class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-sky-600 aria-selected:text-white transition-colors cursor-pointer"
+                  >
+                    Gasolina 95
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- Resumen de precios medios y mínimos hoy en Badajoz Capital -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-              <div class="rounded-xl bg-slate-900/90 border border-sky-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <span class="block text-[11px] font-semibold text-sky-300">Gasolina 95 · Badajoz</span>
-                  <span class="text-lg sm:text-xl font-black text-white num-tabular">
-                    {fmtPrecio(badajozCiudad.mediaGasolina95)} <span class="text-xs font-bold text-sky-300">€/L</span>
-                  </span>
-                </div>
-                <div class="text-right">
-                  <span class="block text-[10px] uppercase font-bold text-slate-400">Mín. hoy</span>
-                  <span class="text-xs font-extrabold text-emerald-300 num-tabular">
-                    {fmtPrecio(badajozCiudad.minGasolina95)} €
-                  </span>
-                </div>
-              </div>
-
-              <div class="rounded-xl bg-slate-900/90 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <!-- Resumen KPI Badajoz Capital (visible por defecto) -->
+            <div data-capital-summary="badajoz" class="grid grid-cols-2 gap-2.5 sm:gap-3 mb-5">
+              <div data-fuel-card="gasoleo" class="rounded-xl bg-slate-900 border border-amber-500/60 px-3 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 transition-colors">
                 <div>
                   <span class="block text-[11px] font-semibold text-amber-300">Gasóleo A · Badajoz</span>
-                  <span class="text-lg sm:text-xl font-black text-white num-tabular">
+                  <span class="text-lg sm:text-xl font-black text-white num-tabular whitespace-nowrap">
                     {fmtPrecio(badajozCiudad.mediaGasoleoA)} <span class="text-xs font-bold text-amber-300">€/L</span>
                   </span>
                 </div>
-                <div class="text-right">
-                  <span class="block text-[10px] uppercase font-bold text-slate-400">Mín. hoy</span>
-                  <span class="text-xs font-extrabold text-emerald-300 num-tabular">
+                <div class="sm:text-right flex sm:block items-baseline gap-1.5 shrink-0">
+                  <span class="sm:block text-[10px] uppercase font-bold text-slate-400 whitespace-nowrap">Mín. hoy</span>
+                  <span class="sm:block text-xs font-extrabold text-emerald-300 num-tabular whitespace-nowrap">
                     {fmtPrecio(badajozCiudad.minGasoleoA)} €
                   </span>
                 </div>
               </div>
-            </div>
 
-            <!-- Lista Top 5 Diésel en Badajoz Capital -->
-            <div data-group-panel="badajoz-cap-gasoleo" class="divide-y divide-slate-800/90 text-xs">
-              {badajozCiudadTopGasoleo.map((est) => (
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="block font-bold text-white truncate">
-                      {est.rotulo} · <span class="text-amber-300">CP {est.cp}</span>
-                    </span>
-                    <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
-                  </div>
-                  <span class="font-black text-sm text-emerald-300 num-tabular shrink-0">
-                    {fmtPrecio(est.gasoleoA)} €
+              <div data-fuel-card="gasolina" class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 transition-colors">
+                <div>
+                  <span class="block text-[11px] font-semibold text-sky-300">Gasolina 95 · Badajoz</span>
+                  <span class="text-lg sm:text-xl font-black text-white num-tabular whitespace-nowrap">
+                    {fmtPrecio(badajozCiudad.mediaGasolina95)} <span class="text-xs font-bold text-sky-300">€/L</span>
                   </span>
                 </div>
+                <div class="sm:text-right flex sm:block items-baseline gap-1.5 shrink-0">
+                  <span class="sm:block text-[10px] uppercase font-bold text-slate-400 whitespace-nowrap">Mín. hoy</span>
+                  <span class="sm:block text-xs font-extrabold text-emerald-300 num-tabular whitespace-nowrap">
+                    {fmtPrecio(badajozCiudad.minGasolina95)} €
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resumen KPI Cáceres Capital (oculto por defecto) -->
+            <div data-capital-summary="caceres" class="hidden grid grid-cols-2 gap-2.5 sm:gap-3 mb-5">
+              <div data-fuel-card="gasoleo" class="rounded-xl bg-slate-900 border border-amber-500/60 px-3 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 transition-colors">
+                <div>
+                  <span class="block text-[11px] font-semibold text-amber-300">Gasóleo A · Cáceres</span>
+                  <span class="text-lg sm:text-xl font-black text-white num-tabular whitespace-nowrap">
+                    {fmtPrecio(caceresCiudad.mediaGasoleoA)} <span class="text-xs font-bold text-amber-300">€/L</span>
+                  </span>
+                </div>
+                <div class="sm:text-right flex sm:block items-baseline gap-1.5 shrink-0">
+                  <span class="sm:block text-[10px] uppercase font-bold text-slate-400 whitespace-nowrap">Mín. hoy</span>
+                  <span class="sm:block text-xs font-extrabold text-emerald-300 num-tabular whitespace-nowrap">
+                    {fmtPrecio(caceresCiudad.minGasoleoA)} €
+                  </span>
+                </div>
+              </div>
+
+              <div data-fuel-card="gasolina" class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 transition-colors">
+                <div>
+                  <span class="block text-[11px] font-semibold text-sky-300">Gasolina 95 · Cáceres</span>
+                  <span class="text-lg sm:text-xl font-black text-white num-tabular whitespace-nowrap">
+                    {fmtPrecio(caceresCiudad.mediaGasolina95)} <span class="text-xs font-bold text-sky-300">€/L</span>
+                  </span>
+                </div>
+                <div class="sm:text-right flex sm:block items-baseline gap-1.5 shrink-0">
+                  <span class="sm:block text-[10px] uppercase font-bold text-slate-400 whitespace-nowrap">Mín. hoy</span>
+                  <span class="sm:block text-xs font-extrabold text-emerald-300 num-tabular whitespace-nowrap">
+                    {fmtPrecio(caceresCiudad.minGasolina95)} €
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 1 (por defecto): Badajoz Capital · Diésel -->
+            <div data-capital-panel="badajoz-gasoleo" class="divide-y divide-slate-800/90 text-xs">
+              {badajozCiudadTopGasoleo.map((est, idx) => (
+                <button
+                  type="button"
+                  data-map-focus-station={est.ideess || ""}
+                  data-map-lat={est.lat ?? ""}
+                  data-map-lon={est.lon ?? ""}
+                  class="w-full py-3.5 px-2 -mx-2 rounded-lg hover:bg-slate-900/90 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-5 h-5 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0 num-tabular group-hover:border-amber-500/60 group-hover:text-amber-300">
+                      {idx + 1}
+                    </span>
+                    <div class="min-w-0">
+                      <span class="block font-bold text-white truncate">
+                        {est.rotulo} · <span class="text-amber-300">CP {est.cp}</span>
+                      </span>
+                      <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-black text-sm text-emerald-300 num-tabular">
+                      {fmtPrecio(est.gasoleoA)} €
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                </button>
               ))}
             </div>
 
-            <!-- Lista Top 5 Gasolina 95 en Badajoz Capital -->
-            <div data-group-panel="badajoz-cap-gasolina" class="hidden divide-y divide-slate-800/90 text-xs">
-              {badajozCiudadTopGasolina.map((est) => (
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="block font-bold text-white truncate">
-                      {est.rotulo} · <span class="text-sky-300">CP {est.cp}</span>
+            <!-- Panel 2: Badajoz Capital · Gasolina 95 -->
+            <div data-capital-panel="badajoz-gasolina" class="hidden divide-y divide-slate-800/90 text-xs">
+              {badajozCiudadTopGasolina.map((est, idx) => (
+                <button
+                  type="button"
+                  data-map-focus-station={est.ideess || ""}
+                  data-map-lat={est.lat ?? ""}
+                  data-map-lon={est.lon ?? ""}
+                  class="w-full py-3.5 px-2 -mx-2 rounded-lg hover:bg-slate-900/90 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-5 h-5 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0 num-tabular group-hover:border-sky-500/60 group-hover:text-sky-300">
+                      {idx + 1}
                     </span>
-                    <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
+                    <div class="min-w-0">
+                      <span class="block font-bold text-white truncate">
+                        {est.rotulo} · <span class="text-sky-300">CP {est.cp}</span>
+                      </span>
+                      <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
+                    </div>
                   </div>
-                  <span class="font-black text-sm text-emerald-300 num-tabular shrink-0">
-                    {fmtPrecio(est.gasolina95)} €
-                  </span>
-                </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-black text-sm text-emerald-300 num-tabular">
+                      {fmtPrecio(est.gasolina95)} €
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <!-- Panel 3: Cáceres Capital · Diésel -->
+            <div data-capital-panel="caceres-gasoleo" class="hidden divide-y divide-slate-800/90 text-xs">
+              {caceresCiudadTopGasoleo.map((est, idx) => (
+                <button
+                  type="button"
+                  data-map-focus-station={est.ideess || ""}
+                  data-map-lat={est.lat ?? ""}
+                  data-map-lon={est.lon ?? ""}
+                  class="w-full py-3.5 px-2 -mx-2 rounded-lg hover:bg-slate-900/90 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-5 h-5 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0 num-tabular group-hover:border-amber-500/60 group-hover:text-amber-300">
+                      {idx + 1}
+                    </span>
+                    <div class="min-w-0">
+                      <span class="block font-bold text-white truncate">
+                        {est.rotulo} · <span class="text-amber-300">CP {est.cp}</span>
+                      </span>
+                      <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-black text-sm text-emerald-300 num-tabular">
+                      {fmtPrecio(est.gasoleoA)} €
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <!-- Panel 4: Cáceres Capital · Gasolina 95 -->
+            <div data-capital-panel="caceres-gasolina" class="hidden divide-y divide-slate-800/90 text-xs">
+              {caceresCiudadTopGasolina.map((est, idx) => (
+                <button
+                  type="button"
+                  data-map-focus-station={est.ideess || ""}
+                  data-map-lat={est.lat ?? ""}
+                  data-map-lon={est.lon ?? ""}
+                  class="w-full py-3.5 px-2 -mx-2 rounded-lg hover:bg-slate-900/90 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer group"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-5 h-5 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0 num-tabular group-hover:border-sky-500/60 group-hover:text-sky-300">
+                      {idx + 1}
+                    </span>
+                    <div class="min-w-0">
+                      <span class="block font-bold text-white truncate">
+                        {est.rotulo} · <span class="text-sky-300">CP {est.cp}</span>
+                      </span>
+                      <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-black text-sm text-emerald-300 num-tabular">
+                      {fmtPrecio(est.gasolina95)} €
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
 
-          <div class="pt-3 mt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-300">
+          <!-- Pie del panel: Coste 50L y acceso a todas las EESS de la capital activa -->
+          <div data-capital-footer="badajoz" class="pt-3.5 mt-3 border-t border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-300">
             <span class="num-tabular">
-              50L media: <strong class="text-sky-300">{fmtPrecio((badajozCiudad.mediaGasolina95 ?? 0) * 50, 2)} €</strong> (G95) · <strong class="text-amber-300">{fmtPrecio((badajozCiudad.mediaGasoleoA ?? 0) * 50, 2)} €</strong> (Diésel)
+              50L media: <strong class="text-amber-300">{fmtPrecio((badajozCiudad.mediaGasoleoA ?? 0) * 50, 2)} €</strong> (Diésel) · <strong class="text-sky-300">{fmtPrecio((badajozCiudad.mediaGasolina95 ?? 0) * 50, 2)} €</strong> (G95)
             </span>
             <button
               type="button"
@@ -265,115 +357,10 @@ const LETRAS_MUNICIPIOS = [
               Ver las {badajozCiudad.numEstaciones} EESS
             </button>
           </div>
-        </div>
 
-        <!-- Caja 2: Cáceres Capital · Precios Gasolina y Diésel + Top 5 Más Baratas Hoy -->
-        <div data-top-group="caceres-capital" class="rounded-2xl bg-slate-950/90 border border-amber-500/35 p-6 flex flex-col justify-between">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800 mb-4">
-              <div class="flex items-center gap-2.5">
-                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-                <h2 class="text-base font-bold text-white tracking-normal">
-                  Cáceres Capital · Top 5 Hoy
-                </h2>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-950 text-amber-200 border border-amber-700/60 num-tabular">
-                  {caceresCiudad.numEstaciones} EESS
-                </span>
-              </div>
-
-              <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="tablist" aria-label="Combustible Top 5 Cáceres Capital">
-                <button
-                  type="button"
-                  role="tab"
-                  data-group-tab="caceres-cap-gasoleo"
-                  aria-selected="true"
-                  class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-amber-600 aria-selected:text-white transition-colors cursor-pointer"
-                >
-                  Diésel
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  data-group-tab="caceres-cap-gasolina"
-                  aria-selected="false"
-                  class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-200 aria-selected:bg-sky-600 aria-selected:text-white transition-colors cursor-pointer"
-                >
-                  Gasolina 95
-                </button>
-              </div>
-            </div>
-
-            <!-- Resumen de precios medios y mínimos hoy en Cáceres Capital -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-              <div class="rounded-xl bg-slate-900/90 border border-sky-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <span class="block text-[11px] font-semibold text-sky-300">Gasolina 95 · Cáceres</span>
-                  <span class="text-lg sm:text-xl font-black text-white num-tabular">
-                    {fmtPrecio(caceresCiudad.mediaGasolina95)} <span class="text-xs font-bold text-sky-300">€/L</span>
-                  </span>
-                </div>
-                <div class="text-right">
-                  <span class="block text-[10px] uppercase font-bold text-slate-400">Mín. hoy</span>
-                  <span class="text-xs font-extrabold text-emerald-300 num-tabular">
-                    {fmtPrecio(caceresCiudad.minGasolina95)} €
-                  </span>
-                </div>
-              </div>
-
-              <div class="rounded-xl bg-slate-900/90 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <span class="block text-[11px] font-semibold text-amber-300">Gasóleo A · Cáceres</span>
-                  <span class="text-lg sm:text-xl font-black text-white num-tabular">
-                    {fmtPrecio(caceresCiudad.mediaGasoleoA)} <span class="text-xs font-bold text-amber-300">€/L</span>
-                  </span>
-                </div>
-                <div class="text-right">
-                  <span class="block text-[10px] uppercase font-bold text-slate-400">Mín. hoy</span>
-                  <span class="text-xs font-extrabold text-emerald-300 num-tabular">
-                    {fmtPrecio(caceresCiudad.minGasoleoA)} €
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Lista Top 5 Diésel en Cáceres Capital -->
-            <div data-group-panel="caceres-cap-gasoleo" class="divide-y divide-slate-800/90 text-xs">
-              {caceresCiudadTopGasoleo.map((est) => (
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="block font-bold text-white truncate">
-                      {est.rotulo} · <span class="text-amber-300">CP {est.cp}</span>
-                    </span>
-                    <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
-                  </div>
-                  <span class="font-black text-sm text-emerald-300 num-tabular shrink-0">
-                    {fmtPrecio(est.gasoleoA)} €
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <!-- Lista Top 5 Gasolina 95 en Cáceres Capital -->
-            <div data-group-panel="caceres-cap-gasolina" class="hidden divide-y divide-slate-800/90 text-xs">
-              {caceresCiudadTopGasolina.map((est) => (
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="block font-bold text-white truncate">
-                      {est.rotulo} · <span class="text-sky-300">CP {est.cp}</span>
-                    </span>
-                    <span class="block text-slate-300 text-[11px] truncate">{est.direccion}</span>
-                  </div>
-                  <span class="font-black text-sm text-emerald-300 num-tabular shrink-0">
-                    {fmtPrecio(est.gasolina95)} €
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="pt-3 mt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-300">
+          <div data-capital-footer="caceres" class="hidden pt-3.5 mt-3 border-t border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-300">
             <span class="num-tabular">
-              50L media: <strong class="text-sky-300">{fmtPrecio((caceresCiudad.mediaGasolina95 ?? 0) * 50, 2)} €</strong> (G95) · <strong class="text-amber-300">{fmtPrecio((caceresCiudad.mediaGasoleoA ?? 0) * 50, 2)} €</strong> (Diésel)
+              50L media: <strong class="text-amber-300">{fmtPrecio((caceresCiudad.mediaGasoleoA ?? 0) * 50, 2)} €</strong> (Diésel) · <strong class="text-sky-300">{fmtPrecio((caceresCiudad.mediaGasolina95 ?? 0) * 50, 2)} €</strong> (G95)
             </span>
             <button
               type="button"
@@ -385,33 +372,114 @@ const LETRAS_MUNICIPIOS = [
           </div>
         </div>
 
-      </div>
+        <!-- DERECHA (primero en móvil): Mapa Interactivo de Gasolineras de Extremadura -->
+        <div class="order-1 lg:order-2 lg:col-span-7 rounded-2xl bg-slate-950/90 border border-slate-800 overflow-hidden flex flex-col">
+          <!-- Barra superior del mapa -->
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h2 class="text-base font-bold text-white tracking-tight leading-snug">
+                Mapa de Gasolineras de Extremadura
+              </h2>
+              <p id="mapa-estado-badge" class="text-[11px] text-slate-300 num-tabular">
+                {extremadura.estacionesGasoleoA} estaciones activas · Gasóleo A (Diésel)
+              </p>
+            </div>
 
-      <!-- SUB-BLOQUE EN HERO: PRINCIPALES LOCALIDADES DE EXTREMADURA HOY -->
-      <div class="rounded-2xl bg-slate-950/90 border border-slate-800 overflow-hidden">
-        <div class="p-6 sm:p-7 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-1">
-              Precio Hoy en las Principales Localidades de Extremadura
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-300">
-              Medias del día y surtidor más económico hoy en las 16 principales ciudades y cabeceras comarcales. Pulsa sobre cualquier localidad para ver todas sus estaciones.
-            </p>
+            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="group" aria-label="Enfoque del mapa">
+              <button
+                type="button"
+                data-map-view="extremadura"
+                aria-pressed="true"
+                class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-200 aria-pressed:bg-slate-700 aria-pressed:text-white transition-colors cursor-pointer"
+              >
+                Extremadura
+              </button>
+              <button
+                type="button"
+                data-map-view="badajoz"
+                aria-pressed="false"
+                class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-200 aria-pressed:bg-sky-600 aria-pressed:text-white transition-colors cursor-pointer"
+              >
+                Badajoz
+              </button>
+              <button
+                type="button"
+                data-map-view="caceres"
+                aria-pressed="false"
+                class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-200 aria-pressed:bg-amber-600 aria-pressed:text-white transition-colors cursor-pointer"
+              >
+                Cáceres
+              </button>
+            </div>
           </div>
-          <a
-            href="#todas-las-poblaciones"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors self-start sm:self-auto shrink-0"
+
+          <!-- Lienzo Leaflet (contexto de apilado aislado para no solapar la cabecera sticky) -->
+          <div
+            id="mapa-extremadura"
+            class="isolate relative z-0 flex-1 min-h-[420px] sm:min-h-[500px] lg:min-h-[560px] w-full bg-slate-950"
+            role="region"
+            aria-label="Mapa interactivo con la ubicación y precios de las gasolineras de Extremadura"
           >
-            <span>Buscar en los {totalMunicipiosConEstacion} municipios</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </a>
+            <div id="mapa-loading" class="absolute inset-0 flex items-center justify-center text-xs text-slate-300 pointer-events-none">
+              Cargando mapa de gasolineras…
+            </div>
+          </div>
+
+          <!-- Leyenda inferior de precios -->
+          <div class="px-4 sm:px-5 py-2.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <div class="flex flex-wrap items-center gap-3.5 num-tabular">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-emerald-200"></span>
+                <span id="mapa-leyenda-barata">Más baratas</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-amber-200"></span>
+                <span>Media regional</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 border border-rose-200"></span>
+                <span id="mapa-leyenda-cara">Más caras</span>
+              </span>
+            </div>
+            <span class="text-slate-400 hidden sm:inline">Pulsa en cualquier estación para ver precios y ruta</span>
+          </div>
         </div>
 
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. SECCIÓN: PRECIO HOY EN LAS PRINCIPALES LOCALIDADES DE EXTREMADURA
+       ============================================================ -->
+  <section id="principales-localidades" class="scroll-mt-16 sm:scroll-mt-20 py-16 lg:py-20 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div class="max-w-3xl">
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+            Precio Hoy en las Principales Localidades de Extremadura
+          </h2>
+          <p class="text-slate-700 text-base leading-relaxed">
+            Medias del día y surtidor más económico hoy ({fechaLegible}) en las 16 principales ciudades y cabeceras comarcales. Pulsa sobre cualquier localidad para ver todas sus estaciones.
+          </p>
+        </div>
+        <a
+          href="#todas-las-poblaciones"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition-colors self-start sm:self-auto shrink-0"
+        >
+          <span>Buscar en los {totalMunicipiosConEstacion} municipios</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="surface-panel overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
-            <thead class="bg-slate-900/90 text-xs font-bold uppercase text-slate-300 border-b border-slate-800">
+            <thead class="bg-slate-900 text-xs font-bold uppercase text-slate-100 border-b border-slate-800">
               <tr>
                 <th class="px-5 py-3.5">Localidad</th>
                 <th class="px-3 py-3.5 text-center">EESS</th>
@@ -423,40 +491,40 @@ const LETRAS_MUNICIPIOS = [
                 <th class="px-4 py-3.5 text-right">Detalle</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800/80 text-slate-200">
+            <tbody class="divide-y divide-slate-200 text-slate-700">
               {principalesLocalidades.map((loc) => (
-                <tr class="hover:bg-slate-900/70 transition-colors">
-                  <td class="px-5 py-3.5 font-bold text-white">
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="px-5 py-3.5 font-bold text-slate-900">
                     <div class="flex items-center gap-2">
                       <span
-                        class={`w-2 h-2 rounded-full ${
-                          loc.codigoProvincia === "06" ? "bg-sky-400" : "bg-amber-400"
+                        class={`w-2 h-2 rounded-full shrink-0 ${
+                          loc.codigoProvincia === "06" ? "bg-sky-600" : "bg-amber-600"
                         }`}
                       ></span>
                       <span>{loc.municipio}</span>
-                      <span class="text-xs font-normal text-slate-300">({loc.provincia})</span>
+                      <span class="text-xs font-normal text-slate-600">({loc.provincia})</span>
                     </div>
                   </td>
-                  <td class="px-3 py-3.5 text-center font-semibold text-slate-300 num-tabular">
+                  <td class="px-3 py-3.5 text-center font-semibold text-slate-700 num-tabular">
                     {loc.numEstaciones}
                   </td>
-                  <td class="px-4 py-3.5 text-right font-bold text-sky-300 num-tabular">
+                  <td class="px-4 py-3.5 text-right font-bold text-sky-800 num-tabular">
                     {fmtPrecio(loc.mediaGasolina95)} €/L
                   </td>
-                  <td class="px-4 py-3.5 text-right font-bold text-emerald-300 num-tabular">
+                  <td class="px-4 py-3.5 text-right font-bold text-emerald-800 num-tabular">
                     {fmtPrecio(loc.minGasolina95)} €/L
                   </td>
-                  <td class="px-4 py-3.5 text-right font-bold text-amber-300 num-tabular">
+                  <td class="px-4 py-3.5 text-right font-bold text-amber-800 num-tabular">
                     {fmtPrecio(loc.mediaGasoleoA)} €/L
                   </td>
-                  <td class="px-4 py-3.5 text-right font-bold text-emerald-300 num-tabular">
+                  <td class="px-4 py-3.5 text-right font-bold text-emerald-800 num-tabular">
                     {fmtPrecio(loc.minGasoleoA)} €/L
                   </td>
-                  <td class="px-5 py-3.5 text-xs text-slate-300">
+                  <td class="px-5 py-3.5 text-xs text-slate-700">
                     {loc.mejorEstacionGasoleoA ? (
                       <div>
-                        <strong class="text-white">{loc.mejorEstacionGasoleoA.rotulo}</strong>
-                        <span class="block text-[11px] text-slate-300 truncate max-w-xs">
+                        <strong class="text-slate-900">{loc.mejorEstacionGasoleoA.rotulo}</strong>
+                        <span class="block text-[11px] text-slate-600 truncate max-w-xs">
                           {loc.mejorEstacionGasoleoA.direccion}
                         </span>
                       </div>
@@ -468,7 +536,7 @@ const LETRAS_MUNICIPIOS = [
                     <button
                       type="button"
                       data-jump-municipio={loc.municipio}
-                      class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-700 text-xs font-semibold text-white border border-slate-700 transition-colors"
+                      class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-sky-700 text-xs font-semibold text-white transition-colors cursor-pointer"
                     >
                       Ver {loc.numEstaciones}
                     </button>
@@ -478,191 +546,6 @@ const LETRAS_MUNICIPIOS = [
             </tbody>
           </table>
         </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ============================================================
-       2. SECCIÓN: COMPARATIVA CÁCERES VS BADAJOZ EN EL DÍA ACTUAL
-       ============================================================ -->
-  <section id="comparativa-provincias" class="scroll-mt-16 sm:scroll-mt-20 py-16 lg:py-20 bg-white border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-      <div class="max-w-3xl mb-12">
-        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
-          Comparativa en el Día Actual: Badajoz frente a Cáceres
-        </h2>
-        <p class="text-slate-700 text-base leading-relaxed">
-          Análisis directo de los precios registrados hoy ({fechaLegible}) entre las {badajoz.totalEstaciones} estaciones de la provincia de Badajoz y las {caceres.totalEstaciones} estaciones de la provincia de Cáceres.
-        </p>
-      </div>
-
-      <!-- Resumen Comparativo Badajoz vs Cáceres -->
-      <div class="surface-panel p-5 sm:p-6 mb-8">
-        <!-- Veredicto del día en formato banner resumen -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 text-white rounded-xl px-4 py-3 mb-5 text-xs sm:text-sm">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span class="font-bold">Diferencia hoy:</span>
-            <span class="text-slate-200">
-              En Diésel, <strong class="text-emerald-300 font-bold">{comparativaHoy.provinciaMasBarataGasoleoA}</strong> es <strong class="text-white num-tabular font-bold">{fmtPrecio(Math.abs(comparativaHoy.diferenciaGasoleoACentimos), 1)} cts/L</strong> más barata (-{fmtPrecio(comparativaHoy.ahorroDeposito50LGasoleoA, 2)} €/depósito).
-            </span>
-          </div>
-          <div class="text-slate-300 text-xs sm:text-right shrink-0">
-            Gasolina 95: <strong class="text-sky-300 font-bold">{comparativaHoy.provinciaMasBarataGasolina95}</strong> a <strong class="text-white num-tabular font-bold">{fmtPrecio(Math.abs(comparativaHoy.diferenciaGasolina95Centimos), 1)} cts/L</strong> menos.
-          </div>
-        </div>
-
-        <!-- Cara a cara provincial en dos columnas -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-
-          <!-- Badajoz -->
-          <div class="md:pr-5">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
-                <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">Badajoz</h3>
-              </div>
-              <span class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md num-tabular">
-                {badajoz.totalEstaciones} EESS · {badajoz.totalMunicipios} municipios
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <span class="block text-[11px] font-semibold text-slate-500">Gasolina 95 hoy</span>
-                <span class="text-xl sm:text-2xl font-black text-sky-800 num-tabular">
-                  {fmtPrecio(badajoz.mediaGasolina95)} €
-                </span>
-                <span class="block text-[11px] text-slate-600 mt-1 truncate">
-                  Mín: <strong class="text-slate-900 font-bold">{fmtPrecio(badajoz.minGasolina95?.precio)} €</strong> ({badajoz.minGasolina95?.municipio})
-                </span>
-              </div>
-
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <span class="block text-[11px] font-semibold text-slate-500">Gasóleo A hoy</span>
-                <span class="text-xl sm:text-2xl font-black text-amber-800 num-tabular">
-                  {fmtPrecio(badajoz.mediaGasoleoA)} €
-                </span>
-                <span class="block text-[11px] text-slate-600 mt-1 truncate">
-                  Mín: <strong class="text-slate-900 font-bold">{fmtPrecio(badajoz.minGasoleoA?.precio)} €</strong> ({badajoz.minGasoleoA?.municipio})
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cáceres -->
-          <div class="pt-5 md:pt-0 md:pl-5">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
-                <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">Cáceres</h3>
-              </div>
-              <span class="text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md num-tabular">
-                {caceres.totalEstaciones} EESS · {caceres.totalMunicipios} municipios
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <span class="block text-[11px] font-semibold text-slate-500">Gasolina 95 hoy</span>
-                <span class="text-xl sm:text-2xl font-black text-sky-800 num-tabular">
-                  {fmtPrecio(caceres.mediaGasolina95)} €
-                </span>
-                <span class="block text-[11px] text-slate-600 mt-1 truncate">
-                  Mín: <strong class="text-slate-900 font-bold">{fmtPrecio(caceres.minGasolina95?.precio)} €</strong> ({caceres.minGasolina95?.municipio})
-                </span>
-              </div>
-
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <span class="block text-[11px] font-semibold text-slate-500">Gasóleo A hoy</span>
-                <span class="text-xl sm:text-2xl font-black text-amber-800 num-tabular">
-                  {fmtPrecio(caceres.mediaGasoleoA)} €
-                </span>
-                <span class="block text-[11px] text-slate-600 mt-1 truncate">
-                  Mín: <strong class="text-slate-900 font-bold">{fmtPrecio(caceres.minGasoleoA?.precio)} €</strong> ({caceres.minGasoleoA?.municipio})
-                </span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Tablas Cara a Cara: Las 5 Estaciones Más Baratas Hoy en Badajoz vs Cáceres -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-        <!-- Top 5 Provincia de Badajoz Hoy -->
-        <div class="surface-panel overflow-hidden">
-          <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-            <h3 class="font-bold text-sm sm:text-base">
-              Las 5 Gasolineras Más Baratas Hoy en Badajoz (Diésel / G95)
-            </h3>
-            <span class="text-xs font-semibold text-sky-300">ID Provincia 06</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-100 text-xs font-bold uppercase text-slate-700 border-b border-slate-200">
-                <tr>
-                  <th class="px-4 py-3">Municipio / Rótulo</th>
-                  <th class="px-3 py-3">Dirección</th>
-                  <th class="px-4 py-3 text-right">Gasóleo A</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                {badajoz.topBaratasGasoleoA.slice(0, 5).map((e) => (
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3">
-                      <span class="font-bold text-slate-900 block">{e?.municipio}</span>
-                      <span class="text-xs font-semibold text-sky-800">{e?.rotulo}</span>
-                    </td>
-                    <td class="px-3 py-3 text-xs text-slate-700">{e?.direccion}</td>
-                    <td class="px-4 py-3 text-right font-black text-emerald-800 num-tabular">
-                      {fmtPrecio(e?.precio)} €/L
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Top 5 Provincia de Cáceres Hoy -->
-        <div class="surface-panel overflow-hidden">
-          <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-            <h3 class="font-bold text-sm sm:text-base">
-              Las 5 Gasolineras Más Baratas Hoy en Cáceres (Diésel / G95)
-            </h3>
-            <span class="text-xs font-semibold text-amber-300">ID Provincia 10</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-100 text-xs font-bold uppercase text-slate-700 border-b border-slate-200">
-                <tr>
-                  <th class="px-4 py-3">Municipio / Rótulo</th>
-                  <th class="px-3 py-3">Dirección</th>
-                  <th class="px-4 py-3 text-right">Gasóleo A</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                {caceres.topBaratasGasoleoA.slice(0, 5).map((e) => (
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3">
-                      <span class="font-bold text-slate-900 block">{e?.municipio}</span>
-                      <span class="text-xs font-semibold text-amber-900">{e?.rotulo}</span>
-                    </td>
-                    <td class="px-3 py-3 text-xs text-slate-700">{e?.direccion}</td>
-                    <td class="px-4 py-3 text-right font-black text-emerald-800 num-tabular">
-                      {fmtPrecio(e?.precio)} €/L
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
       </div>
 
     </div>

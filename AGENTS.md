@@ -27,7 +27,7 @@ Este documento define las reglas operativas, de arquitectura y de publicación d
 - **Dominio de producción:** `https://gasolinerasextremadura.es` (configurado en `public/CNAME`, `astro.config.mjs` y `src/lib/site.ts`)
 - **Repositorio:** `https://github.com/antoniohh/GasolinerasExtremadura`
 - **Autor:** Antonio Horrillo (`https://antoniohorrillo.com`)
-- **Stack:** Astro 7 (`output: "static"`, `trailingSlash: "always"`), Tailwind CSS v4 (`@tailwindcss/vite`), Chart.js 4.5, `@lucide/astro` y TypeScript estricto sobre Node.js `>= 22.23.4` (`.nvmrc`).
+- **Stack:** Astro 7 (`output: "static"`, `trailingSlash: "always"`), Tailwind CSS v4 (`@tailwindcss/vite`), Chart.js 4.5, Leaflet 1.9, `@lucide/astro` y TypeScript estricto sobre Node.js `>= 22.23.4` (`.nvmrc`).
 
 ---
 
@@ -35,7 +35,7 @@ Este documento define las reglas operativas, de arquitectura y de publicación d
 
 - Los datos diarios provienen de la API REST oficial del MITECO bajo el dominio vigente **`https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes`** (`FiltroCCAA/11` para Extremadura; documentación oficial en `/help`).
 - **Cabecera JSON obligatoria:** Todas las llamadas HTTP a la API del MITECO deben incluir explícitamente `Accept: application/json`, ya que el servicio devuelve XML por defecto cuando no se negocia JSON.
-- `scripts/actualizar_precios_hoy.mjs` (`npm run actualizar:hoy`) descarga las estaciones de servicio activas de Extremadura (~440 EESS), valida que la respuesta tenga `Content-Type` JSON, calcula las medias de Extremadura, Badajoz, Cáceres, las 16 localidades principales y los municipios con surtidor (~184 municipios), y guarda el resultado tanto en `src/data/hoy_extremadura.json` como en `public/datos/hoy_extremadura.json`.
+- `scripts/actualizar_precios_hoy.mjs` (`npm run actualizar:hoy`) descarga las estaciones de servicio activas de Extremadura (~440 EESS con sus coordenadas `lat`/`lon` e `ideess` para el mapa interactivo), valida que la respuesta tenga `Content-Type` JSON, calcula las medias de Extremadura, Badajoz, Cáceres, las 16 localidades principales y los municipios con surtidor (~184 municipios), y guarda el resultado tanto en `src/data/hoy_extremadura.json` como en `public/datos/hoy_extremadura.json`.
 - `scripts/actualizar_historico_mes.mjs` (`npm run historico:mes`) actualiza incrementalmente las series históricas 2025–2026 (`historico_extremadura_2026.json` y `historico_provincias_extremadura_2026.json`).
 - El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente todos los días a las **06:00 AM (Europe/Madrid)** y en cada `push` a `main`.
 - **Frescura de datos y PWA (`public/sw.js`, `src/pages/datos/version.json.ts` y `src/layouts/BaseLayout.astro`):**
