@@ -23,32 +23,83 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TZ: Europe/Madrid
+    outputs:
+      should_deploy: ${{ steps.check_today.outputs.should_deploy }}
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
+      - name: Comprobar si ya existen datos del día actual
+        id: check_today
+        run: |
+          node -e '
+            const fs = require("fs");
+            const partes = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/Madrid",
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric"
+            }).formatToParts(new Date());
+            const hoy = `${partes.find(p => p.type === "day").value}/${partes.find(p => p.type === "month").value}/${partes.find(p => p.type === "year").value}`;
+            let fechaMiteco = "";
+            let hasToday = false;
+            try {
+              const data = JSON.parse(fs.readFileSync("src/data/hoy_extremadura.json", "utf8"));
+              fechaMiteco = String(data.fechaMiteco || "");
+              const [soloFecha] = fechaMiteco.trim().split(" ");
+              const seg = (soloFecha || "").split("/");
+              if (seg.length === 3) {
+                const norm = `${seg[0].padStart(2, "0")}/${seg[1].padStart(2, "0")}/${seg[2]}`;
+                hasToday = norm === hoy;
+              }
+            } catch {}
+            const isSchedule = process.env.GITHUB_EVENT_NAME === "schedule";
+            const skipSchedule = isSchedule && hasToday;
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_today=${hasToday}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `json_date=${fechaMiteco}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `skip_schedule=${skipSchedule}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `should_deploy=${!skipSchedule}\n`);
+            console.log(`Fecha hoy (Europe/Madrid): ${hoy} | JSON actual: ${fechaMiteco || "desconocida"} | Evento: ${process.env.GITHUB_EVENT_NAME}`);
+            if (skipSchedule) {
+              console.log("✓ Ya existe un JSON del día actual en el repositorio. Se omite la actualización programada.");
+            }
+          '
+
       - name: Configurar Node.js
+        if: steps.check_today.outputs.skip_schedule != 'true'
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Instalar dependencias
+        if: steps.check_today.outputs.skip_schedule != 'true'
         run: npm ci
 
       - name: Capturar precios del día en Extremadura (MITECO API)
-        run: npm run actualizar:hoy
+        if: steps.check_today.outputs.skip_schedule != 'true'
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            node scripts/actualizar_precios_hoy.mjs --skip-if-today --fail-on-error
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            node scripts/actualizar_precios_hoy.mjs --skip-if-today
+          else
+            npm run actualizar:hoy
+          fi
 
       - name: Compilar SPA estática con Astro
+        if: steps.check_today.outputs.skip_schedule != 'true'
         run: npm run build:fast
 
       - name: Subir artefacto de GitHub Pages
+        if: steps.check_today.outputs.skip_schedule != 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

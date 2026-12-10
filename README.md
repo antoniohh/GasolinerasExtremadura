@@ -1,6 +1,6 @@
 # Gasolineras Extremadura
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.0-0284c7?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.1-0284c7?style=for-the-badge)](CHANGELOG.md)
 [![Astro](https://img.shields.io/badge/Astro-7.4.2-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.5.1-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
@@ -50,6 +50,12 @@ npm install
 
 # Actualizar los precios del día actual desde la API de MITECO
 npm run actualizar:hoy
+
+# Omitir la descarga si hoy_extremadura.json ya corresponde al día actual (Europe/Madrid)
+node scripts/actualizar_precios_hoy.mjs --skip-if-today
+
+# Modo estricto en CI (aborta con código 1 si falla el MITECO, evitando publicar datos antiguos)
+node scripts/actualizar_precios_hoy.mjs --skip-if-today --fail-on-error
 
 # Iniciar servidor de desarrollo local
 npm run dev
@@ -163,7 +169,7 @@ El repositorio está configurado para desplegarse automáticamente bajo el domin
 1. Sube los cambios a la rama `main`.
 2. En GitHub, entra en **Settings → Pages** y en **Build and deployment** selecciona **GitHub Actions**.
 3. Configura los registros DNS de `gasolinerasextremadura.es` (`A`/`AAAA` en la raíz `@` apuntando a las IPs de GitHub Pages y `CNAME` para `www` apuntando a `antoniohh.github.io`).
-4. El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente en cada `push` a `main` y todos los días a las **06:00 AM (Europe/Madrid)**, actualizando los precios desde el MITECO y publicando `dist/` con el archivo `CNAME` incluido.
+4. El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente en cada `push` a `main`, mediante disparo manual (`workflow_dispatch`) y en su ejecución diaria programada (`schedule`, `Europe/Madrid`). Si al saltar el cron programado ya existe un `src/data/hoy_extremadura.json` con fecha del día actual, el workflow omite la actualización y el redespliegue; si necesita descargar del MITECO y la API falla, aborta en modo estricto (`--fail-on-error`) para no sobrescribir GitHub Pages con datos de días anteriores.
 
 Si necesitas cambiar el dominio en el futuro, actualiza `src/lib/site.ts`, `astro.config.mjs`, `public/CNAME`, `public/robots.txt` y `public/sitemap.xml`.
 
@@ -171,10 +177,11 @@ Si necesitas cambiar el dominio en el futuro, actualiza `src/lib/site.ts`, `astr
 
 ## 📦 Control de Versiones
 
-Versión actual: **1.5.0** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
+Versión actual: **1.5.1** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 
 | Versión | Fecha | Cambios principales |
 |---|---|---|
+| **1.5.1** | 2026-12-11 | Omisión automática del cron programado (`schedule`) en `.github/workflows/deploy.yml` cuando ya existe un `hoy_extremadura.json` del día actual (`Europe/Madrid`), soporte `--skip-if-today` y `--fail-on-error` con reintentos y diagnóstico de `error.cause` en `scripts/actualizar_precios_hoy.mjs`, actualización local de precios del `11/12/2026` (`439` EESS en `183` municipios) y SW `combustible-ex-v1.5.1` |
 | **1.5.0** | 2026-12-04 | Mapa interactivo Leaflet de las ~441 gasolineras de Extremadura (con coordenadas MITECO, percentiles por combustible y zoom con rueda), panel unificado Badajoz/Cáceres Capital (Badajoz y Diésel por defecto), traslado de «Principales Localidades» a sección dedicada (`#principales-localidades`), retirada de `#comparativa-provincias` y banners regionales, mini chip de cobertura en el navbar y SW `combustible-ex-v1.5.0` |
 | **1.4.3** | 2026-12-03 | Estrategia `network-first` + `{ cache: "no-cache" }` para HTML y `/datos/` en `public/sw.js` (`combustible-ex-v1.4.3`), endpoint ligero `/datos/version.json` y auto-recarga transparente en navegador y PWA Android al detectar nuevos datos del MITECO (`visibilitychange`, `pageshow` y `controllerchange`) |
 | **1.4.2** | 2026-12-03 | Migración al nuevo dominio oficial de la API REST del MITECO (`energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes` con `Accept: application/json`), validación de `Content-Type` JSON, actualización de datos diarios (`03/12/2026`) e históricos hasta el `02-12-2026` (701 días) y caché SW `combustible-ex-v1.4.2` |
@@ -189,7 +196,7 @@ Versión actual: **1.5.0** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 | 1.0.1 | 2026-11-02 | Incorporación de `AGENTS.md`, consolidación del flujo de publicación en GitHub Releases y paquete de distribución `v1.0.1` |
 | 1.0.0 | 2026-11-02 | Lanzamiento inicial en `combustible.antoniohorrillo.com`: precios diarios en 422 EESS, comparativa Badajoz vs Cáceres, buscador de 179 municipios, serie histórica 2025-2026 con 4 gráficos Chart.js, calculadora de ahorro, Consent Mode v2 y actualización diaria automatizada a las 06:00 AM |
 
-El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.5.0.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
+El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.5.1.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
 
 ---
 

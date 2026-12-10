@@ -2,6 +2,24 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.5.1] — 2026-12-11
+
+Blindaje del pipeline de actualización diaria en GitHub Actions para evitar sobrescrituras con datos desactualizados y omitir ejecuciones programadas redundantes cuando ya existe un `hoy_extremadura.json` del día actual (`Europe/Madrid`), junto con mejoras de diagnóstico de red en la consulta al MITECO y refresco local de los precios del `11/12/2026`.
+
+### Corregido y Mejorado
+
+- **Control de frescura en el workflow de despliegue ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml))**:
+  - Nuevo paso `check_today` tras el checkout que compara `fechaMiteco` de `src/data/hoy_extremadura.json` con la fecha actual en zona horaria `Europe/Madrid`.
+  - Cuando se dispara el cron programado (`schedule`) y el repositorio ya contiene datos del día actual, el workflow omite la instalación de dependencias, la llamada al MITECO, la compilación y el despliegue en GitHub Pages (`should_deploy=false`), finalizando limpiamente sin sobrescribir la publicación vigente.
+  - En `push` a `main`, el script se ejecuta con `--skip-if-today` para desplegar directamente los datos actualizados en local sin repetir llamadas innecesarias a la API.
+  - En `schedule` cuando el JSON no corresponde al día actual, se invoca con `--skip-if-today --fail-on-error` para abortar el despliegue si la API del MITECO falla, evitando publicar datos antiguos en GitHub Pages.
+- **Resiliencia y diagnóstico en la descarga diaria ([`scripts/actualizar_precios_hoy.mjs`](scripts/actualizar_precios_hoy.mjs))**:
+  - Nuevas opciones `--skip-if-today` (o `SKIP_IF_TODAY=true`, sincronizando `public/datos/hoy_extremadura.json` si hiciera falta) y `--fail-on-error` (o `FAIL_ON_ERROR=true`).
+  - Reintentos automáticos con pausa de 3 segundos y timeout de 20 segundos (`AbortSignal.timeout(20000)`), más registro detallado de `error.cause` (`code`, `errno`, `syscall`, `address`, `port`) para diagnosticar fallos de conectividad en CI.
+- **Datos diarios y Service Worker ([`hoy_extremadura.json`](public/datos/hoy_extremadura.json), [`public/sitemap.xml`](public/sitemap.xml) y [`public/sw.js`](public/sw.js))**:
+  - Actualización en local de los precios de Extremadura del `11/12/2026` (`439` estaciones en `183` municipios; media Gasolina 95 E5 `1,463 €/L` y Gasóleo A `1,703 €/L`) y renovación de `<lastmod>` del sitemap a `2026-12-11`.
+  - Caché del Service Worker actualizada a `combustible-ex-v1.5.1`.
+
 ## [1.5.0] — 2026-12-04
 
 Rediseño de la portada con **mapa interactivo de todas las gasolineras de Extremadura** (Leaflet + OpenStreetMap en tema oscuro), **panel unificado de Badajoz y Cáceres Capital** con selectores de capital y combustible (por defecto **Badajoz** y **Diésel**), promoción de **Principales Localidades** a sección propia y simplificación editorial del Hero y del navbar.

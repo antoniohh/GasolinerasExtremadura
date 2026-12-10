@@ -160,29 +160,138 @@ function calcularEstadisticasGrupo(estaciones) {
   };
 }
 
+function obtenerFechaHoyMadrid() {
+  const ahora = new Date();
+  const partes = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Madrid',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).formatToParts(ahora);
+  const dia = partes.find(p => p.type === 'day')?.value || '';
+  const mes = partes.find(p => p.type === 'month')?.value || '';
+  const anio = partes.find(p => p.type === 'year')?.value || '';
+  return {
+    ddmmyyyy: `${dia}/${mes}/${anio}`,
+    iso: `${anio}-${mes}-${dia}`
+  };
+}
+
+function extraerFechaDDMMYYYY(fechaMiteco) {
+  if (!fechaMiteco || typeof fechaMiteco !== 'string') return null;
+  const [parteFecha] = fechaMiteco.trim().split(' ');
+  const segmentos = (parteFecha || '').split('/');
+  if (segmentos.length !== 3) return null;
+  const [d, m, y] = segmentos.map(s => s.trim());
+  if (!d || !m || !y) return null;
+  return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
+}
+
+async function comprobarJsonDelDiaActual(filePath, fechaHoyDDMMYYYY) {
+  try {
+    const contenido = await fs.readFile(filePath, 'utf-8');
+    const data = JSON.parse(contenido);
+    const fechaSolo = extraerFechaDDMMYYYY(data?.fechaMiteco);
+    return {
+      existe: true,
+      esHoy: fechaSolo === fechaHoyDDMMYYYY,
+      fechaMiteco: data?.fechaMiteco || null,
+      fechaSolo,
+      contenido
+    };
+  } catch {
+    return {
+      existe: false,
+      esHoy: false,
+      fechaMiteco: null,
+      fechaSolo: null,
+      contenido: null
+    };
+  }
+}
+
+function formatearDetalleError(error) {
+  if (!error) return 'Error desconocido';
+  const detalles = [error.message || String(error)];
+  const cause = error.cause;
+  if (cause && typeof cause === 'object') {
+    const info = [
+      cause.code && `code=${cause.code}`,
+      cause.errno && `errno=${cause.errno}`,
+      cause.syscall && `syscall=${cause.syscall}`,
+      cause.address && `address=${cause.address}`,
+      cause.port && `port=${cause.port}`,
+      cause.message && `cause="${cause.message}"`
+    ].filter(Boolean);
+    if (info.length) detalles.push(`(${info.join(', ')})`);
+  }
+  return detalles.join(' ');
+}
+
+async function consultarMitecoConReintentos(url, maxIntentos = 2) {
+  let ultimoError;
+  for (let intento = 1; intento <= maxIntentos; intento++) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'GasolinerasExtremadura/1.0 (+https://gasolinerasextremadura.es)',
+          Accept: 'application/json'
+        },
+        signal: AbortSignal.timeout(20000)
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} al consultar MITECO`);
+      }
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().includes('json')) {
+        throw new Error(`Respuesta inesperada de MITECO (Content-Type: ${contentType || 'desconocido'}; se requiere application/json)`);
+      }
+
+      return await res.json();
+    } catch (error) {
+      ultimoError = error;
+      if (intento < maxIntentos) {
+        console.warn(`⚠ Intento ${intento}/${maxIntentos} fallido: ${formatearDetalleError(error)}. Reintentando en 3 s...`);
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+    }
+  }
+  throw ultimoError;
+}
+
 async function main() {
-  console.log('=== Descargando precios del día en Extremadura (MITECO CCAA 11) ===');
+  const args = new Set(process.argv.slice(2));
+  const skipIfToday = args.has('--skip-if-today') || process.env.SKIP_IF_TODAY === 'true';
+  const failOnError = args.has('--fail-on-error') || process.env.FAIL_ON_ERROR === 'true';
+
   const outSrcPath = path.join(ROOT_DIR, 'src', 'data', 'hoy_extremadura.json');
   const outPublicPath = path.join(ROOT_DIR, 'public', 'datos', 'hoy_extremadura.json');
+  const hoyMadrid = obtenerFechaHoyMadrid();
+
+  if (skipIfToday) {
+    const estadoActual = await comprobarJsonDelDiaActual(outSrcPath, hoyMadrid.ddmmyyyy);
+    if (estadoActual.esHoy) {
+      console.log(`✓ Ya existe hoy_extremadura.json con datos del día actual (${estadoActual.fechaMiteco}). Se omite la consulta al MITECO.`);
+      try {
+        const estadoPublic = await comprobarJsonDelDiaActual(outPublicPath, hoyMadrid.ddmmyyyy);
+        if (!estadoPublic.esHoy && estadoActual.contenido) {
+          await fs.mkdir(path.dirname(outPublicPath), { recursive: true });
+          await fs.writeFile(outPublicPath, estadoActual.contenido, 'utf-8');
+          console.log('✓ Sincronizado public/datos/hoy_extremadura.json con src/data/hoy_extremadura.json.');
+        }
+      } catch (errSync) {
+        console.warn('⚠ No se pudo verificar public/datos/hoy_extremadura.json:', errSync.message);
+      }
+      return;
+    }
+  }
+
+  console.log('=== Descargando precios del día en Extremadura (MITECO CCAA 11) ===');
 
   try {
-    const res = await fetch(URL_MITECO_EXTREMADURA, {
-      headers: {
-        'User-Agent': 'GasolinerasExtremadura/1.0 (+https://gasolinerasextremadura.es)',
-        Accept: 'application/json'
-      }
-    });
-
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} al consultar MITECO`);
-    }
-
-    const contentType = res.headers.get('content-type') || '';
-    if (!contentType.toLowerCase().includes('json')) {
-      throw new Error(`Respuesta inesperada de MITECO (Content-Type: ${contentType || 'desconocido'}; se requiere application/json)`);
-    }
-
-    const raw = await res.json();
+    const raw = await consultarMitecoConReintentos(URL_MITECO_EXTREMADURA, 2);
     const listaRaw = raw.ListaEESSPrecio || [];
     if (!listaRaw.length) {
       throw new Error('La respuesta de MITECO no contiene estaciones en ListaEESSPrecio');
@@ -433,7 +542,11 @@ async function main() {
     console.log(`  - Media Badajoz: G95 ${statsBadajoz.mediaGasolina95} €/L | Diésel ${statsBadajoz.mediaGasoleoA} €/L (${estBadajoz.length} est.)`);
     console.log(`  - Media Cáceres: G95 ${statsCaceres.mediaGasolina95} €/L | Diésel ${statsCaceres.mediaGasoleoA} €/L (${estCaceres.length} est.)`);
   } catch (error) {
-    console.error('⚠ Error al consultar MITECO en tiempo real:', error.message);
+    console.error('⚠ Error al consultar MITECO en tiempo real:', formatearDetalleError(error));
+    if (failOnError) {
+      console.error('✗ Modo estricto activo (--fail-on-error): se aborta para no publicar datos desactualizados.');
+      process.exit(1);
+    }
     try {
       await fs.access(outSrcPath);
       console.log('→ Se mantiene el último archivo hoy_extremadura.json disponible para no interrumpir el build.');
