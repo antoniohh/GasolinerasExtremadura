@@ -2,6 +2,19 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.5.3] — 2026-12-12
+
+Actualización local de los precios oficiales del `12/12/2026` tras confirmar en GitHub Actions (`144 s` en 3 intentos de 45 s) que la red del MITECO (`192.187.17.113`) descarta las conexiones procedentes de los runners de Azure, junto con la renovación del sitemap y del Service Worker.
+
+### Actualizado
+
+- **Datos diarios del `12/12/2026` ([`src/data/hoy_extremadura.json`](src/data/hoy_extremadura.json), [`public/datos/hoy_extremadura.json`](public/datos/hoy_extremadura.json) y [`public/sitemap.xml`](public/sitemap.xml))**:
+  - Captura oficial desde el MITECO (`12/12/2026 2:25:17` en `269 ms`): **438 estaciones activas** en **183 municipios** (`280` en Badajoz y `158` en Cáceres).
+  - Medias regionales: Gasolina 95 E5 **`1,459 €/L`** y Gasóleo A **`1,692 €/L`** (Badajoz: G95 `1,452 €/L` · Diésel `1,678 €/L`; Cáceres: G95 `1,472 €/L` · Diésel `1,717 €/L`).
+  - Renovación de `<lastmod>` en `public/sitemap.xml` a `2026-12-12`.
+- **Service Worker ([`public/sw.js`](public/sw.js))**:
+  - Caché actualizada a `combustible-ex-v1.5.3`.
+
 ## [1.5.2] — 2026-12-12
 
 Sustitución del cliente `fetch` (`undici`) por `node:https` nativo en la consulta diaria al MITECO para eliminar el límite interno oculto de 10 segundos en `connectTimeout`, ampliando el timeout real de conexión y descarga a **45 segundos** con 3 reintentos progresivos, telemetría de red por fases y modo estricto (`--fail-on-error`) también en ejecuciones manuales (`workflow_dispatch`).

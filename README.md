@@ -1,6 +1,6 @@
 # Gasolineras Extremadura
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.2-0284c7?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.3-0284c7?style=for-the-badge)](CHANGELOG.md)
 [![Astro](https://img.shields.io/badge/Astro-7.4.2-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.5.1-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
@@ -180,10 +180,11 @@ Si necesitas cambiar el dominio en el futuro, actualiza `src/lib/site.ts`, `astr
 
 ## 📦 Control de Versiones
 
-Versión actual: **1.5.2** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
+Versión actual: **1.5.3** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 
 | Versión | Fecha | Cambios principales |
 |---|---|---|
+| **1.5.3** | 2026-12-12 | Actualización local de precios del `12/12/2026` (`438` EESS en `183` municipios; Gasolina 95 E5 `1,459 €/L`, Gasóleo A `1,692 €/L`), renovación de `public/sitemap.xml` (`2026-12-12`) y caché SW `combustible-ex-v1.5.3` |
 | **1.5.2** | 2026-12-12 | Sustitución de `fetch`/`undici` por `node:https` nativo en `scripts/actualizar_precios_hoy.mjs` para eliminar el corte oculto de 10 s en `connectTimeout` (timeout real de 45 s, 3 intentos progresivos, trazas DNS/TCP/TLS/TTFB y `--dry-run`), modo `--fail-on-error` también en `workflow_dispatch` y SW `combustible-ex-v1.5.2` |
 | **1.5.1** | 2026-12-11 | Omisión automática del cron programado (`schedule`) en `.github/workflows/deploy.yml` cuando ya existe un `hoy_extremadura.json` del día actual (`Europe/Madrid`), soporte `--skip-if-today` y `--fail-on-error` con reintentos y diagnóstico de `error.cause` en `scripts/actualizar_precios_hoy.mjs`, actualización local de precios del `11/12/2026` (`439` EESS en `183` municipios) y SW `combustible-ex-v1.5.1` |
 | **1.5.0** | 2026-12-04 | Mapa interactivo Leaflet de las ~441 gasolineras de Extremadura (con coordenadas MITECO, percentiles por combustible y zoom con rueda), panel unificado Badajoz/Cáceres Capital (Badajoz y Diésel por defecto), traslado de «Principales Localidades» a sección dedicada (`#principales-localidades`), retirada de `#comparativa-provincias` y banners regionales, mini chip de cobertura en el navbar y SW `combustible-ex-v1.5.0` |
@@ -200,7 +201,7 @@ Versión actual: **1.5.2** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 | 1.0.1 | 2026-11-02 | Incorporación de `AGENTS.md`, consolidación del flujo de publicación en GitHub Releases y paquete de distribución `v1.0.1` |
 | 1.0.0 | 2026-11-02 | Lanzamiento inicial en `combustible.antoniohorrillo.com`: precios diarios en 422 EESS, comparativa Badajoz vs Cáceres, buscador de 179 municipios, serie histórica 2025-2026 con 4 gráficos Chart.js, calculadora de ahorro, Consent Mode v2 y actualización diaria automatizada a las 06:00 AM |
 
-El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.5.2.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
+El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.5.3.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
 
 ---
 

@@ -239,3 +239,7 @@ GasolinerasExtremadura/
 - Activación de `--fail-on-error` también en `workflow_dispatch` dentro de `.github/workflows/deploy.yml` para evitar falsos verdes en lanzamientos manuales.
 - Mantenimiento intencionado de `hoy_extremadura.json` en `11/12/2026` al publicar `v1.5.2` para verificar la descarga directa en vivo desde GitHub Actions durante el despliegue del `push`.
 - Caché SW elevada a `combustible-ex-v1.5.2` y empaquetado final en `release/combustible-extremadura-v1.5.2.zip`, `release/combustible-extremadura-v1.5.2.zip.sha256` y `release/RELEASE_NOTES_v1.5.2.md`.
+
+### 5.16. Release `v1.5.3` (2026-12-12) — Actualización Local de Precios `12/12/2026`
+- Verificación en GitHub Actions (`144 s` = `45 s × 3 + 9 s`) de que el perímetro de red del MITECO (`192.187.17.113`) descarta actualmente las conexiones procedentes de los runners de Azure, mientras que desde España la descarga completa en `269 ms`.
+- Actualización local de los precios del `12/12/2026 2:25:17` (`438` estaciones en `183` municipios; Gasolina 95 E5 `1,459 €/L`, Gasóleo A `1,692 €/L`), renovación de `public/sitemap.xml` (`2026-12-12`), caché SW elevada a `combustible-ex-v1.5.3` y empaquetado final en `release/combustible-extremadura-v1.5.3.zip`, `release/combustible-extremadura-v1.5.3.zip.sha256` y `release/RELEASE_NOTES_v1.5.3.md`.
