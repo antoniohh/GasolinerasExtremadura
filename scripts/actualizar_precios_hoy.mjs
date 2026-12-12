@@ -1,8 +1,10 @@
+import crypto from 'node:crypto';
 import fs from 'fs/promises';
 import https from 'node:https';
 import zlib from 'node:zlib';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import XLSX from 'xlsx';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,8 +12,15 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const URL_MITECO_EXTREMADURA =
   'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11';
-const MITECO_TIMEOUT_MS = 45_000;
-const MITECO_MAX_INTENTOS = 3;
+const URL_GEOPORTAL_XLS =
+  'https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls';
+
+const API_TIMEOUT_AUTO_MS = 15_000;
+const API_INTENTOS_AUTO = 2;
+const API_TIMEOUT_STRICT_MS = 45_000;
+const API_INTENTOS_STRICT = 3;
+const XLS_TIMEOUT_MS = 45_000;
+const XLS_MAX_INTENTOS = 3;
 
 const PRINCIPALES_MUNICIPIOS = [
   'Badajoz',
@@ -32,17 +41,21 @@ const PRINCIPALES_MUNICIPIOS = [
   'Jerez de los Caballeros'
 ];
 
+const PARTICULAS_MINUSCULA = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'en', 'a', 'al']);
+
 function parsePrecio(valor) {
-  if (!valor || typeof valor !== 'string') return null;
-  const limpio = valor.trim().replace(',', '.');
+  if (valor === null || valor === undefined) return null;
+  const limpio = String(valor).trim().replace(',', '.');
   if (!limpio) return null;
   const num = parseFloat(limpio);
   return Number.isFinite(num) && num > 0 ? Number(num.toFixed(3)) : null;
 }
 
 function parseCoord(valor) {
-  if (!valor || typeof valor !== 'string') return null;
-  const num = parseFloat(valor.trim().replace(',', '.'));
+  if (valor === null || valor === undefined) return null;
+  const limpio = String(valor).trim().replace(',', '.');
+  if (!limpio) return null;
+  const num = parseFloat(limpio);
   return Number.isFinite(num) ? Number(num.toFixed(5)) : null;
 }
 
@@ -53,8 +66,34 @@ function calcularMedia(valores) {
 }
 
 function normalizarTexto(str) {
-  if (!str) return '';
-  return str.trim();
+  if (str === null || str === undefined) return '';
+  return String(str).trim();
+}
+
+function normalizarClave(str) {
+  return normalizarTexto(str)
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+function formatearMunicipioTitulo(texto) {
+  const limpio = normalizarTexto(texto).toLowerCase();
+  if (!limpio) return '';
+  return limpio
+    .split(/\s+/)
+    .map((palabra, idx) => {
+      if (palabra.startsWith('(') && palabra.endsWith(')') && palabra.length > 2) {
+        const inner = palabra.slice(1, -1);
+        return `(${inner.charAt(0).toUpperCase()}${inner.slice(1)})`;
+      }
+      if (idx > 0 && PARTICULAS_MINUSCULA.has(palabra)) {
+        return palabra;
+      }
+      return palabra.charAt(0).toUpperCase() + palabra.slice(1);
+    })
+    .join(' ');
 }
 
 function formatearFechaLegible(fechaMiteco) {
@@ -191,6 +230,13 @@ function extraerFechaDDMMYYYY(fechaMiteco) {
   return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
 }
 
+function fechaDDMMYYYYaISO(ddmmyyyy) {
+  if (!ddmmyyyy) return null;
+  const [d, m, y] = ddmmyyyy.split('/');
+  if (!d || !m || !y) return null;
+  return `${y}-${m}-${d}`;
+}
+
 async function comprobarJsonDelDiaActual(filePath, fechaHoyDDMMYYYY) {
   try {
     const contenido = await fs.readFile(filePath, 'utf-8');
@@ -201,7 +247,8 @@ async function comprobarJsonDelDiaActual(filePath, fechaHoyDDMMYYYY) {
       esHoy: fechaSolo === fechaHoyDDMMYYYY,
       fechaMiteco: data?.fechaMiteco || null,
       fechaSolo,
-      contenido
+      contenido,
+      data
     };
   } catch {
     return {
@@ -209,9 +256,53 @@ async function comprobarJsonDelDiaActual(filePath, fechaHoyDDMMYYYY) {
       esHoy: false,
       fechaMiteco: null,
       fechaSolo: null,
-      contenido: null
+      contenido: null,
+      data: null
     };
   }
+}
+
+function construirCatalogoPrevio(dataPrevia) {
+  const municipiosPorClave = new Map();
+  const estacionesPorCoord = new Map();
+  const estacionesPorDir = new Map();
+
+  if (!dataPrevia || !Array.isArray(dataPrevia.todasLasPoblaciones)) {
+    return { municipiosPorClave, estacionesPorCoord, estacionesPorDir };
+  }
+
+  for (const pob of dataPrevia.todasLasPoblaciones) {
+    const claveMun = normalizarClave(pob.municipio);
+    if (claveMun) {
+      municipiosPorClave.set(claveMun, {
+        municipio: pob.municipio,
+        idMunicipio: normalizarTexto(pob.idMunicipio)
+      });
+    }
+    for (const est of pob.estaciones || []) {
+      const registro = {
+        ideess: normalizarTexto(est.ideess),
+        rotulo: normalizarTexto(est.rotulo),
+        direccion: normalizarTexto(est.direccion),
+        cp: normalizarTexto(est.cp),
+        municipio: pob.municipio,
+        idMunicipio: normalizarTexto(pob.idMunicipio)
+      };
+      if (Number.isFinite(est.lat) && Number.isFinite(est.lon)) {
+        const claveCoord = `${registro.cp}|${est.lat.toFixed(4)}|${est.lon.toFixed(4)}`;
+        if (!estacionesPorCoord.has(claveCoord)) {
+          estacionesPorCoord.set(claveCoord, []);
+        }
+        estacionesPorCoord.get(claveCoord).push(registro);
+      }
+      const claveDir = `${registro.cp}|${normalizarClave(registro.direccion)}|${normalizarClave(registro.rotulo)}`;
+      if (!estacionesPorDir.has(claveDir)) {
+        estacionesPorDir.set(claveDir, registro);
+      }
+    }
+  }
+
+  return { municipiosPorClave, estacionesPorCoord, estacionesPorDir };
 }
 
 function formatearDetalleError(error) {
@@ -243,7 +334,7 @@ function formatearDetalleError(error) {
   return detalles.join(' ');
 }
 
-function descargarJsonHttps(urlString, timeoutMs = MITECO_TIMEOUT_MS, maxRedirects = 3) {
+function descargarHttpsBuffer(urlString, { timeoutMs = 45_000, accept = '*/*', etiqueta = 'MITECO', maxRedirects = 3 } = {}) {
   return new Promise((resolve, reject) => {
     const inicio = Date.now();
     const tiempos = {
@@ -277,7 +368,7 @@ function descargarJsonHttps(urlString, timeoutMs = MITECO_TIMEOUT_MS, maxRedirec
     };
 
     const temporizador = setTimeout(() => {
-      const err = new Error(`Timeout tras ${timeoutMs} ms esperando respuesta del MITECO`);
+      const err = new Error(`Timeout tras ${timeoutMs} ms esperando respuesta de ${etiqueta}`);
       err.code = 'ETIMEDOUT';
       err.phase = fase;
       err.elapsedMs = Date.now() - inicio;
@@ -295,7 +386,7 @@ function descargarJsonHttps(urlString, timeoutMs = MITECO_TIMEOUT_MS, maxRedirec
         family: 4,
         headers: {
           'User-Agent': 'GasolinerasExtremadura/1.0 (+https://gasolinerasextremadura.es)',
-          Accept: 'application/json',
+          Accept: accept,
           'Accept-Encoding': 'gzip, deflate, br',
           Connection: 'close'
         }
@@ -308,35 +399,32 @@ function descargarJsonHttps(urlString, timeoutMs = MITECO_TIMEOUT_MS, maxRedirec
         if ([301, 302, 303, 307, 308].includes(statusCode) && res.headers.location) {
           res.resume();
           if (maxRedirects <= 0) {
-            finalizarError(new Error(`Demasiadas redirecciones al consultar MITECO (HTTP ${statusCode})`));
+            finalizarError(new Error(`Demasiadas redirecciones al consultar ${etiqueta} (HTTP ${statusCode})`));
             return;
           }
           const siguienteUrl = new URL(res.headers.location, urlObj).toString();
           clearTimeout(temporizador);
           terminado = true;
           const restante = Math.max(1000, timeoutMs - (Date.now() - inicio));
-          descargarJsonHttps(siguienteUrl, restante, maxRedirects - 1).then(resolve, reject);
+          descargarHttpsBuffer(siguienteUrl, {
+            timeoutMs: restante,
+            accept,
+            etiqueta,
+            maxRedirects: maxRedirects - 1
+          }).then(resolve, reject);
           return;
         }
 
         if (statusCode < 200 || statusCode >= 300) {
           res.resume();
-          finalizarError(new Error(`HTTP ${statusCode} al consultar MITECO`));
+          finalizarError(new Error(`HTTP ${statusCode} al consultar ${etiqueta}`));
           return;
         }
 
         const contentType = String(res.headers['content-type'] || '');
-        if (!contentType.toLowerCase().includes('json')) {
-          res.resume();
-          finalizarError(
-            new Error(
-              `Respuesta inesperada de MITECO (Content-Type: ${contentType || 'desconocido'}; se requiere application/json)`
-            )
-          );
-          return;
-        }
-
+        const lastModified = String(res.headers['last-modified'] || '');
         const encoding = String(res.headers['content-encoding'] || '').toLowerCase();
+
         let stream = res;
         if (encoding === 'gzip') {
           stream = res.pipe(zlib.createGunzip());
@@ -359,13 +447,13 @@ function descargarJsonHttps(urlString, timeoutMs = MITECO_TIMEOUT_MS, maxRedirec
         });
 
         stream.on('end', () => {
-          try {
-            const texto = Buffer.concat(chunks).toString('utf-8').replace(/^\uFEFF/, '');
-            const data = JSON.parse(texto);
-            finalizarOk({ data, bytes, statusCode });
-          } catch (parseErr) {
-            finalizarError(new Error(`Error al parsear JSON de MITECO: ${parseErr.message}`));
-          }
+          finalizarOk({
+            buffer: Buffer.concat(chunks),
+            bytes,
+            statusCode,
+            contentType,
+            lastModified
+          });
         });
       }
     );
@@ -391,23 +479,17 @@ function descargarJsonHttps(urlString, timeoutMs = MITECO_TIMEOUT_MS, maxRedirec
   });
 }
 
-async function consultarMitecoConReintentos(url, maxIntentos = MITECO_MAX_INTENTOS) {
+async function consultarConReintentos(etiqueta, maxIntentos, tarea) {
   let ultimoError;
   for (let intento = 1; intento <= maxIntentos; intento++) {
     try {
-      const { data, tiempos, bytes } = await descargarJsonHttps(url, MITECO_TIMEOUT_MS);
-      console.log(
-        `✓ Respuesta MITECO OK en intento ${intento}/${maxIntentos} ` +
-          `(${(bytes / 1024).toFixed(1)} KB · DNS=${tiempos.dnsMs ?? '-'}ms · TCP=${tiempos.tcpMs ?? '-'}ms · ` +
-          `TLS=${tiempos.tlsMs ?? '-'}ms · TTFB=${tiempos.ttfbMs ?? '-'}ms · Total=${tiempos.totalMs}ms)`
-      );
-      return data;
+      return await tarea(intento, maxIntentos);
     } catch (error) {
       ultimoError = error;
       if (intento < maxIntentos) {
         const esperaSeg = intento * 3;
         console.warn(
-          `⚠ Intento ${intento}/${maxIntentos} fallido: ${formatearDetalleError(error)}. Reintentando en ${esperaSeg} s...`
+          `⚠ [${etiqueta}] Intento ${intento}/${maxIntentos} fallido: ${formatearDetalleError(error)}. Reintentando en ${esperaSeg} s...`
         );
         await new Promise((resolve) => setTimeout(resolve, esperaSeg * 1000));
       }
@@ -416,47 +498,44 @@ async function consultarMitecoConReintentos(url, maxIntentos = MITECO_MAX_INTENT
   throw ultimoError;
 }
 
-async function main() {
-  const args = new Set(process.argv.slice(2));
-  const skipIfToday = args.has('--skip-if-today') || process.env.SKIP_IF_TODAY === 'true';
-  const failOnError = args.has('--fail-on-error') || process.env.FAIL_ON_ERROR === 'true';
-  const dryRun = args.has('--dry-run') || process.env.DRY_RUN === 'true';
+async function obtenerDesdeApiJsonMiteco(timeoutMs, maxIntentos) {
+  return consultarConReintentos('MITECO API JSON', maxIntentos, async (intento, total) => {
+    const { buffer, bytes, contentType, tiempos } = await descargarHttpsBuffer(URL_MITECO_EXTREMADURA, {
+      timeoutMs,
+      accept: 'application/json',
+      etiqueta: 'MITECO API JSON'
+    });
 
-  const outSrcPath = path.join(ROOT_DIR, 'src', 'data', 'hoy_extremadura.json');
-  const outPublicPath = path.join(ROOT_DIR, 'public', 'datos', 'hoy_extremadura.json');
-  const hoyMadrid = obtenerFechaHoyMadrid();
-
-  if (skipIfToday) {
-    const estadoActual = await comprobarJsonDelDiaActual(outSrcPath, hoyMadrid.ddmmyyyy);
-    if (estadoActual.esHoy) {
-      console.log(`✓ Ya existe hoy_extremadura.json con datos del día actual (${estadoActual.fechaMiteco}). Se omite la consulta al MITECO.`);
-      try {
-        const estadoPublic = await comprobarJsonDelDiaActual(outPublicPath, hoyMadrid.ddmmyyyy);
-        if (!estadoPublic.esHoy && estadoActual.contenido) {
-          await fs.mkdir(path.dirname(outPublicPath), { recursive: true });
-          await fs.writeFile(outPublicPath, estadoActual.contenido, 'utf-8');
-          console.log('✓ Sincronizado public/datos/hoy_extremadura.json con src/data/hoy_extremadura.json.');
-        }
-      } catch (errSync) {
-        console.warn('⚠ No se pudo verificar public/datos/hoy_extremadura.json:', errSync.message);
-      }
-      return;
+    if (!contentType.toLowerCase().includes('json')) {
+      throw new Error(
+        `Respuesta inesperada de MITECO API (Content-Type: ${contentType || 'desconocido'}; se requiere application/json)`
+      );
     }
-  }
 
-  console.log('=== Descargando precios del día en Extremadura (MITECO CCAA 11) ===');
+    const texto = buffer.toString('utf-8').replace(/^\uFEFF/, '');
+    let raw;
+    try {
+      raw = JSON.parse(texto);
+    } catch (parseErr) {
+      throw new Error(`Error al parsear JSON de MITECO: ${parseErr.message}`);
+    }
 
-  try {
-    const raw = await consultarMitecoConReintentos(URL_MITECO_EXTREMADURA, MITECO_MAX_INTENTOS);
     const listaRaw = raw.ListaEESSPrecio || [];
     if (!listaRaw.length) {
       throw new Error('La respuesta de MITECO no contiene estaciones en ListaEESSPrecio');
     }
 
+    console.log(
+      `✓ Respuesta MITECO API JSON OK en intento ${intento}/${total} ` +
+        `(${(bytes / 1024).toFixed(1)} KB · DNS=${tiempos.dnsMs ?? '-'}ms · TCP=${tiempos.tcpMs ?? '-'}ms · ` +
+        `TLS=${tiempos.tlsMs ?? '-'}ms · TTFB=${tiempos.ttfbMs ?? '-'}ms · Total=${tiempos.totalMs}ms)`
+    );
+
     const estaciones = listaRaw
       .map(item => {
         const codigoProvincia = normalizarTexto(item['IDProvincia']);
-        const provincia = codigoProvincia === '06' ? 'Badajoz' : codigoProvincia === '10' ? 'Cáceres' : normalizarTexto(item['Provincia']);
+        const provincia =
+          codigoProvincia === '06' ? 'Badajoz' : codigoProvincia === '10' ? 'Cáceres' : normalizarTexto(item['Provincia']);
         return {
           ideess: normalizarTexto(item['IDEESS']),
           rotulo: normalizarTexto(item['Rótulo']) || 'SIN RÓTULO',
@@ -480,6 +559,303 @@ async function main() {
         };
       })
       .filter(e => e.gasolina95 !== null || e.gasoleoA !== null);
+
+    return {
+      fechaMiteco: normalizarTexto(raw.Fecha),
+      fuenteDatos: 'MITECO API REST (FiltroCCAA/11)',
+      estaciones
+    };
+  });
+}
+
+function resolverIdeessDesdeCatalogo(catalogoPrevio, { cp, lat, lon, direccion, rotulo }) {
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    const claveCoord = `${cp}|${lat.toFixed(4)}|${lon.toFixed(4)}`;
+    const candidatos = catalogoPrevio.estacionesPorCoord.get(claveCoord);
+    if (candidatos && candidatos.length === 1) {
+      return candidatos[0].ideess;
+    }
+    if (candidatos && candidatos.length > 1) {
+      const rotNorm = normalizarClave(rotulo);
+      const dirNorm = normalizarClave(direccion);
+      const exacto =
+        candidatos.find(c => normalizarClave(c.rotulo) === rotNorm && normalizarClave(c.direccion) === dirNorm) ||
+        candidatos.find(c => normalizarClave(c.rotulo) === rotNorm) ||
+        candidatos.find(c => normalizarClave(c.direccion) === dirNorm) ||
+        candidatos[0];
+      if (exacto?.ideess) return exacto.ideess;
+    }
+  }
+
+  const claveDir = `${cp}|${normalizarClave(direccion)}|${normalizarClave(rotulo)}`;
+  const porDir = catalogoPrevio.estacionesPorDir.get(claveDir);
+  if (porDir?.ideess) return porDir.ideess;
+
+  const huella = `${cp}|${lat ?? ''}|${lon ?? ''}|${normalizarClave(direccion)}|${normalizarClave(rotulo)}`;
+  const hash = crypto.createHash('sha1').update(huella).digest('hex').slice(0, 8);
+  return `xls-${hash}`;
+}
+
+function parsearGeoportalXls(buffer, catalogoPrevio) {
+  const wb = XLSX.read(buffer, { type: 'buffer', raw: false });
+  const sheetName = wb.SheetNames[0];
+  if (!sheetName) {
+    throw new Error('El archivo preciosEESS_es.xls no contiene ninguna hoja');
+  }
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {
+    header: 1,
+    raw: false,
+    defval: ''
+  });
+
+  if (!rows.length) {
+    throw new Error('El archivo preciosEESS_es.xls está vacío');
+  }
+
+  // Buscar la fila de cabeceras ("Provincia" + "Municipio")
+  const headerIdx = rows.findIndex(row => {
+    if (!Array.isArray(row) || row.length < 10) return false;
+    const c0 = normalizarClave(row[0]);
+    const c1 = normalizarClave(row[1]);
+    return c0 === 'PROVINCIA' && c1 === 'MUNICIPIO';
+  });
+
+  if (headerIdx === -1) {
+    throw new Error('No se encontró la fila de cabeceras esperada en preciosEESS_es.xls');
+  }
+
+  // Extraer fecha oficial de las filas previas a la cabecera ("Fecha:", "12/12/2026 23:00")
+  let fechaMiteco = '';
+  for (let i = 0; i < headerIdx; i++) {
+    const row = rows[i] || [];
+    if (normalizarClave(row[0]).startsWith('FECHA')) {
+      fechaMiteco = normalizarTexto(row[1]);
+      break;
+    }
+  }
+  if (!extraerFechaDDMMYYYY(fechaMiteco)) {
+    throw new Error(`No se pudo extraer una fecha oficial válida de preciosEESS_es.xls ("${fechaMiteco}")`);
+  }
+
+  // Mapear columnas dinámicamente por nombre normalizado
+  const headers = rows[headerIdx].map(col => normalizarClave(col));
+  const idxCol = (...nombres) => {
+    for (const nombre of nombres) {
+      const i = headers.indexOf(normalizarClave(nombre));
+      if (i !== -1) return i;
+    }
+    return -1;
+  };
+
+  const col = {
+    provincia: idxCol('Provincia'),
+    municipio: idxCol('Municipio'),
+    localidad: idxCol('Localidad'),
+    cp: idxCol('Código postal', 'Codigo postal'),
+    direccion: idxCol('Dirección', 'Direccion'),
+    lon: idxCol('Longitud'),
+    lat: idxCol('Latitud'),
+    g95: idxCol('Precio gasolina 95 E5'),
+    g98: idxCol('Precio gasolina 98 E5'),
+    gasA: idxCol('Precio gasóleo A', 'Precio gasoleo A'),
+    gasPrem: idxCol('Precio gasóleo Premium', 'Precio gasoleo Premium'),
+    gasB: idxCol('Precio gasóleo B', 'Precio gasoleo B'),
+    adblue: idxCol('Precio AdBlue', 'Precio Adblue'),
+    rotulo: idxCol('Rótulo', 'Rotulo'),
+    tipoVenta: idxCol('Tipo venta'),
+    horario: idxCol('Horario')
+  };
+
+  const faltantes = ['provincia', 'municipio', 'cp', 'direccion', 'g95', 'gasA', 'rotulo'].filter(k => col[k] === -1);
+  if (faltantes.length) {
+    throw new Error(`Faltan columnas obligatorias en preciosEESS_es.xls: ${faltantes.join(', ')}`);
+  }
+
+  const estaciones = [];
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (!Array.isArray(row) || !row.length) continue;
+
+    const provClave = normalizarClave(row[col.provincia]);
+    if (provClave !== 'BADAJOZ' && provClave !== 'CACERES') continue;
+
+    const codigoProvincia = provClave === 'BADAJOZ' ? '06' : '10';
+    const provincia = codigoProvincia === '06' ? 'Badajoz' : 'Cáceres';
+
+    const gasolina95 = parsePrecio(row[col.g95]);
+    const gasoleoA = parsePrecio(row[col.gasA]);
+    if (gasolina95 === null && gasoleoA === null) continue;
+
+    const munRaw = normalizarTexto(row[col.municipio]);
+    const munPrevio = catalogoPrevio.municipiosPorClave.get(normalizarClave(munRaw));
+    const municipio = munPrevio ? munPrevio.municipio : formatearMunicipioTitulo(munRaw);
+    const idMunicipio = munPrevio ? munPrevio.idMunicipio : '';
+
+    const cp = normalizarTexto(row[col.cp]);
+    const direccion = normalizarTexto(row[col.direccion]);
+    const localidad = col.localidad !== -1 ? normalizarTexto(row[col.localidad]) : '';
+    const rotulo = normalizarTexto(row[col.rotulo]) || 'SIN RÓTULO';
+    const horario = col.horario !== -1 ? normalizarTexto(row[col.horario]) : '';
+    const tipoVenta = (col.tipoVenta !== -1 ? normalizarTexto(row[col.tipoVenta]) : '') || 'P';
+    const lat = col.lat !== -1 ? parseCoord(row[col.lat]) : null;
+    const lon = col.lon !== -1 ? parseCoord(row[col.lon]) : null;
+
+    const ideess = resolverIdeessDesdeCatalogo(catalogoPrevio, { cp, lat, lon, direccion, rotulo });
+
+    estaciones.push({
+      ideess,
+      rotulo,
+      direccion,
+      localidad,
+      municipio,
+      idMunicipio,
+      provincia,
+      codigoProvincia,
+      cp,
+      horario,
+      tipoVenta,
+      gasolina95,
+      gasoleoA,
+      gasoleoPremium: col.gasPrem !== -1 ? parsePrecio(row[col.gasPrem]) : null,
+      gasolina98: col.g98 !== -1 ? parsePrecio(row[col.g98]) : null,
+      gasoleoB: col.gasB !== -1 ? parsePrecio(row[col.gasB]) : null,
+      adblue: col.adblue !== -1 ? parsePrecio(row[col.adblue]) : null,
+      lat,
+      lon
+    });
+  }
+
+  if (!estaciones.length) {
+    throw new Error('No se encontraron estaciones activas de Extremadura en preciosEESS_es.xls');
+  }
+
+  return {
+    fechaMiteco,
+    fuenteDatos: 'MITECO Geoportal XLS (preciosEESS_es.xls)',
+    estaciones
+  };
+}
+
+async function obtenerDesdeGeoportalXls(catalogoPrevio) {
+  return consultarConReintentos('MITECO Geoportal XLS', XLS_MAX_INTENTOS, async (intento, total) => {
+    const { buffer, bytes, contentType, lastModified, tiempos } = await descargarHttpsBuffer(URL_GEOPORTAL_XLS, {
+      timeoutMs: XLS_TIMEOUT_MS,
+      accept: 'application/vnd.ms-excel, application/octet-stream, */*',
+      etiqueta: 'MITECO Geoportal XLS'
+    });
+
+    const ctLower = contentType.toLowerCase();
+    if (ctLower.includes('text/html')) {
+      throw new Error(`Respuesta HTML inesperada en preciosEESS_es.xls (Content-Type: ${contentType})`);
+    }
+
+    const inicioParse = Date.now();
+    const parsed = parsearGeoportalXls(buffer, catalogoPrevio);
+    const parseMs = Date.now() - inicioParse;
+
+    console.log(
+      `✓ Respuesta MITECO Geoportal XLS OK en intento ${intento}/${total} ` +
+        `(${(bytes / (1024 * 1024)).toFixed(2)} MB · DNS=${tiempos.dnsMs ?? '-'}ms · TCP=${tiempos.tcpMs ?? '-'}ms · ` +
+        `TLS=${tiempos.tlsMs ?? '-'}ms · TTFB=${tiempos.ttfbMs ?? '-'}ms · Total=${tiempos.totalMs}ms · Parse=${parseMs}ms` +
+        `${lastModified ? ` · Last-Modified=${lastModified}` : ''})`
+    );
+
+    return parsed;
+  });
+}
+
+function parsearOpcionesCli(argv) {
+  let source = (process.env.MITECO_SOURCE || 'auto').toLowerCase();
+  const flags = new Set();
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg.startsWith('--source=')) {
+      source = arg.slice('--source='.length).toLowerCase();
+    } else if (arg === '--source' && argv[i + 1]) {
+      source = argv[i + 1].toLowerCase();
+      i++;
+    } else {
+      flags.add(arg);
+    }
+  }
+
+  if (!['auto', 'json', 'xls'].includes(source)) {
+    throw new Error(`Valor inválido para --source: "${source}". Usa auto, json o xls.`);
+  }
+
+  return {
+    source,
+    skipIfToday: flags.has('--skip-if-today') || process.env.SKIP_IF_TODAY === 'true',
+    failOnError: flags.has('--fail-on-error') || process.env.FAIL_ON_ERROR === 'true',
+    dryRun: flags.has('--dry-run') || process.env.DRY_RUN === 'true'
+  };
+}
+
+async function obtenerDatosOficialesMiteco(source, catalogoPrevio) {
+  if (source === 'json') {
+    return obtenerDesdeApiJsonMiteco(API_TIMEOUT_STRICT_MS, API_INTENTOS_STRICT);
+  }
+
+  if (source === 'xls') {
+    return obtenerDesdeGeoportalXls(catalogoPrevio);
+  }
+
+  // Modo auto: 1) API REST oficial MITECO -> 2) Respaldo oficial Geoportal XLS
+  try {
+    return await obtenerDesdeApiJsonMiteco(API_TIMEOUT_AUTO_MS, API_INTENTOS_AUTO);
+  } catch (errApi) {
+    console.warn(`⚠ API JSON oficial no disponible: ${formatearDetalleError(errApi)}`);
+    console.log('→ Activando respaldo oficial del MITECO (Geoportal preciosEESS_es.xls)...');
+    try {
+      return await obtenerDesdeGeoportalXls(catalogoPrevio);
+    } catch (errXls) {
+      throw new Error(
+        `Fallaron ambas fuentes oficiales del MITECO | API JSON: ${formatearDetalleError(errApi)} | Geoportal XLS: ${formatearDetalleError(errXls)}`
+      );
+    }
+  }
+}
+
+async function main() {
+  const { source, skipIfToday, failOnError, dryRun } = parsearOpcionesCli(process.argv.slice(2));
+
+  const outSrcPath = path.join(ROOT_DIR, 'src', 'data', 'hoy_extremadura.json');
+  const outPublicPath = path.join(ROOT_DIR, 'public', 'datos', 'hoy_extremadura.json');
+  const hoyMadrid = obtenerFechaHoyMadrid();
+
+  const estadoActual = await comprobarJsonDelDiaActual(outSrcPath, hoyMadrid.ddmmyyyy);
+
+  if (skipIfToday && estadoActual.esHoy) {
+    console.log(`✓ Ya existe hoy_extremadura.json con datos del día actual (${estadoActual.fechaMiteco}). Se omite la consulta al MITECO.`);
+    try {
+      const estadoPublic = await comprobarJsonDelDiaActual(outPublicPath, hoyMadrid.ddmmyyyy);
+      if (!estadoPublic.esHoy && estadoActual.contenido) {
+        await fs.mkdir(path.dirname(outPublicPath), { recursive: true });
+        await fs.writeFile(outPublicPath, estadoActual.contenido, 'utf-8');
+        console.log('✓ Sincronizado public/datos/hoy_extremadura.json con src/data/hoy_extremadura.json.');
+      }
+    } catch (errSync) {
+      console.warn('⚠ No se pudo verificar public/datos/hoy_extremadura.json:', errSync.message);
+    }
+    return;
+  }
+
+  const catalogoPrevio = construirCatalogoPrevio(estadoActual.data);
+  console.log(`=== Descargando precios del día en Extremadura (MITECO · modo=${source}) ===`);
+
+  try {
+    const { fechaMiteco, fuenteDatos, estaciones } = await obtenerDatosOficialesMiteco(source, catalogoPrevio);
+
+    // Evitar sobrescribir un JSON más reciente con uno de fecha estrictamente anterior
+    const fechaNuevaSolo = extraerFechaDDMMYYYY(fechaMiteco);
+    const isoNuevo = fechaDDMMYYYYaISO(fechaNuevaSolo);
+    const isoAnterior = fechaDDMMYYYYaISO(estadoActual.fechaSolo);
+    if (isoNuevo && isoAnterior && isoNuevo < isoAnterior) {
+      throw new Error(
+        `Los datos descargados (${fechaMiteco}) son anteriores al JSON vigente (${estadoActual.fechaMiteco}). Se descartan para no retroceder fecha.`
+      );
+    }
 
     const statsExtremadura = calcularEstadisticasGrupo(estaciones);
     const estBadajoz = estaciones.filter(e => e.codigoProvincia === '06');
@@ -598,8 +974,9 @@ async function main() {
     });
 
     const resultado = {
-      fechaMiteco: raw.Fecha,
-      fechaLegible: formatearFechaLegible(raw.Fecha),
+      fechaMiteco,
+      fechaLegible: formatearFechaLegible(fechaMiteco),
+      fuenteDatos,
       actualizadoEn: ahoraMadrid,
       fechaISO: new Date().toISOString(),
       totalMunicipiosConEstacion: todasLasPoblaciones.length,
@@ -637,9 +1014,11 @@ async function main() {
     };
 
     if (dryRun) {
-      console.log(`✓ Modo --dry-run activo: no se modifican los JSON ni sitemap.xml (${raw.Fecha}).`);
-      console.log(`  - Estaciones procesadas: ${estaciones.length} en ${todasLasPoblaciones.length} municipios`);
+      console.log(`✓ Modo --dry-run activo: no se modifican los JSON ni sitemap.xml (${fechaMiteco} · ${fuenteDatos}).`);
+      console.log(`  - Estaciones procesadas: ${estaciones.length} en ${todasLasPoblaciones.length} municipios (${principalesLocalidades.length}/16 principales)`);
       console.log(`  - Media Extremadura Gasolina 95 E5: ${statsExtremadura.mediaGasolina95} €/L | Gasóleo A: ${statsExtremadura.mediaGasoleoA} €/L`);
+      console.log(`  - Media Badajoz: G95 ${statsBadajoz.mediaGasolina95} €/L | Diésel ${statsBadajoz.mediaGasoleoA} €/L (${estBadajoz.length} est.)`);
+      console.log(`  - Media Cáceres: G95 ${statsCaceres.mediaGasolina95} €/L | Diésel ${statsCaceres.mediaGasoleoA} €/L (${estCaceres.length} est.)`);
       return;
     }
 
@@ -699,8 +1078,8 @@ async function main() {
       console.warn('⚠ No se pudo actualizar el sitemap:', errSitemap.message);
     }
 
-    console.log(`✓ Datos del día actualizados correctamente (${raw.Fecha})`);
-    console.log(`  - Estaciones procesadas: ${estaciones.length} en ${todasLasPoblaciones.length} municipios`);
+    console.log(`✓ Datos del día actualizados correctamente (${fechaMiteco} · ${fuenteDatos})`);
+    console.log(`  - Estaciones procesadas: ${estaciones.length} en ${todasLasPoblaciones.length} municipios (${principalesLocalidades.length}/16 principales)`);
     console.log(`  - Media Extremadura Gasolina 95 E5: ${statsExtremadura.mediaGasolina95} €/L | Gasóleo A: ${statsExtremadura.mediaGasoleoA} €/L`);
     console.log(`  - Media Badajoz: G95 ${statsBadajoz.mediaGasolina95} €/L | Diésel ${statsBadajoz.mediaGasoleoA} €/L (${estBadajoz.length} est.)`);
     console.log(`  - Media Cáceres: G95 ${statsCaceres.mediaGasolina95} €/L | Diésel ${statsCaceres.mediaGasoleoA} €/L (${estCaceres.length} est.)`);

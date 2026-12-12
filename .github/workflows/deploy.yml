@@ -76,7 +76,7 @@ jobs:
         if: steps.check_today.outputs.skip_schedule != 'true'
         run: npm ci
 
-      - name: Capturar precios del día en Extremadura (MITECO API)
+      - name: Capturar precios del día en Extremadura (MITECO API → Geoportal XLS)
         if: steps.check_today.outputs.skip_schedule != 'true'
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then

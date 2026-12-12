@@ -2,6 +2,24 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.5.4] — 2026-12-13
+
+Respaldo automático 100 % oficial del MITECO mediante el archivo horario del Geoportal de Gasolineras (`https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls`) cuando la API REST (`energia.serviciosmin.gob.es`) no responde desde fuera de España, manteniendo intactos todos los controles de frescura (`--skip-if-today`, `check_today` y `--fail-on-error`).
+
+### Añadido y Mejorado
+
+- **Cascada 100 % oficial del MITECO ([`scripts/actualizar_precios_hoy.mjs`](scripts/actualizar_precios_hoy.mjs))**:
+  - **Fuente 1 (Principal):** API REST oficial del MITECO (`energia.serviciosmin.gob.es/.../FiltroCCAA/11`) con `node:https` nativo (`15 s × 2` intentos en modo `auto` para no demorar el CI cuando Azure está filtrado; ~225 ms desde España).
+  - **Fuente 2 (Respaldo automático oficial):** si la API JSON falla, descarga automáticamente el Excel oficial horario del Geoportal de Gasolineras (`https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls`, IP `192.187.17.96` / Apache, `45 s × 3` intentos) y lo parsea en memoria mediante SheetJS (`xlsx@0.20.3` en `devDependencies`).
+  - Detección dinámica de cabeceras y fecha oficial (`Fecha: DD/MM/YYYY HH:MM`), filtrado de `BADAJOZ` y `CÁCERES`, normalización de nombres de municipios y reconstrucción automática de `ideess` e `idMunicipio` cruzando contra el `src/data/hoy_extremadura.json` previo (paridad exacta verificada: `438` estaciones, `183` municipios y `0,000 €/L` de desviación).
+  - Nueva guarda contra retroceso de fecha (rechaza sobrescribir el JSON vigente con datos de una fecha estrictamente anterior), campo de trazabilidad `fuenteDatos` y selector CLI `--source=auto|json|xls` (`MITECO_SOURCE`).
+- **Workflow de despliegue ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml))**:
+  - Conserva intactos `check_today`, `--skip-if-today` y `--fail-on-error`, actualizando la etiqueta del paso de captura a `MITECO API → Geoportal XLS`.
+  - Se mantiene deliberadamente `hoy_extremadura.json` en `12/12/2026` al publicar `v1.5.4` el `13/12/2026` para verificar automáticamente la descarga oficial en vivo durante el despliegue en GitHub Actions.
+- **Documentación y Service Worker ([`docs/plan-respaldo-fuentes-datos-miteco.md`](docs/plan-respaldo-fuentes-datos-miteco.md), [`docs/guia-api-miteco.md`](docs/guia-api-miteco.md), [`public/sw.js`](public/sw.js))**:
+  - Documentación completa del diagnóstico de red, la arquitectura oficial en cascada y la comparativa de paridad numérica.
+  - Caché del Service Worker elevada a `combustible-ex-v1.5.4`.
+
 ## [1.5.3] — 2026-12-12
 
 Actualización local de los precios oficiales del `12/12/2026` tras confirmar en GitHub Actions (`144 s` en 3 intentos de 45 s) que la red del MITECO (`192.187.17.113`) descarta las conexiones procedentes de los runners de Azure, junto con la renovación del sitemap y del Service Worker.
