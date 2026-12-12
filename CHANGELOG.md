@@ -2,6 +2,23 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.5.2] — 2026-12-12
+
+Sustitución del cliente `fetch` (`undici`) por `node:https` nativo en la consulta diaria al MITECO para eliminar el límite interno oculto de 10 segundos en `connectTimeout`, ampliando el timeout real de conexión y descarga a **45 segundos** con 3 reintentos progresivos, telemetría de red por fases y modo estricto (`--fail-on-error`) también en ejecuciones manuales (`workflow_dispatch`).
+
+### Corregido y Mejorado
+
+- **Cliente HTTPS nativo con timeout real de 45 s ([`scripts/actualizar_precios_hoy.mjs`](scripts/actualizar_precios_hoy.mjs))**:
+  - Reemplazo de `fetch` (que en Node.js/`undici` corta la conexión TCP/TLS a los 10 segundos aunque `AbortSignal.timeout` sea mayor) por `node:https` con timeout real de **45 000 ms** (`MITECO_TIMEOUT_MS`), resolución IPv4 explícita (`family: 4`), soporte de compresión (`gzip`, `deflate`, `br`) y redirecciones seguras.
+  - Incremento a **3 intentos** (`MITECO_MAX_INTENTOS = 3`) con espera progresiva (`3 s`, `6 s`).
+  - Telemetría detallada por fases en consola (`DNS`, `TCP`, `TLS`, `TTFB`, `Total` y tamaño en KB) y reporte de la fase exacta y milisegundos transcurridos en caso de error o timeout.
+  - Nueva bandera opcional `--dry-run` (`DRY_RUN=true`) para verificar la descarga y el parseo sin sobrescribir `hoy_extremadura.json` ni `sitemap.xml`.
+- **Modo estricto en ejecución manual ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml))**:
+  - El disparo manual (`workflow_dispatch`) ejecuta ahora `node scripts/actualizar_precios_hoy.mjs --fail-on-error` para detectar inmediatamente si la descarga desde GitHub Actions falla, en lugar de finalizar en verde con el JSON anterior.
+  - `hoy_extremadura.json` se mantiene deliberadamente en los datos del `11/12/2026` al publicar `v1.5.2` para validar en vivo la captura directa desde GitHub Actions con el nuevo timeout de 45 s.
+- **Service Worker ([`public/sw.js`](public/sw.js))**:
+  - Caché actualizada a `combustible-ex-v1.5.2`.
+
 ## [1.5.1] — 2026-12-11
 
 Blindaje del pipeline de actualización diaria en GitHub Actions para evitar sobrescrituras con datos desactualizados y omitir ejecuciones programadas redundantes cuando ya existe un `hoy_extremadura.json` del día actual (`Europe/Madrid`), junto con mejoras de diagnóstico de red en la consulta al MITECO y refresco local de los precios del `11/12/2026`.

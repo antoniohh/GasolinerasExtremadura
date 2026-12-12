@@ -84,7 +84,7 @@ jobs:
           elif [ "${{ github.event_name }}" = "push" ]; then
             node scripts/actualizar_precios_hoy.mjs --skip-if-today
           else
-            npm run actualizar:hoy
+            node scripts/actualizar_precios_hoy.mjs --fail-on-error
           fi
 
       - name: Compilar SPA estática con Astro

@@ -1,4 +1,6 @@
 import fs from 'fs/promises';
+import https from 'node:https';
+import zlib from 'node:zlib';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -8,6 +10,8 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const URL_MITECO_EXTREMADURA =
   'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/11';
+const MITECO_TIMEOUT_MS = 45_000;
+const MITECO_MAX_INTENTOS = 3;
 
 const PRINCIPALES_MUNICIPIOS = [
   'Badajoz',
@@ -213,6 +217,17 @@ async function comprobarJsonDelDiaActual(filePath, fechaHoyDDMMYYYY) {
 function formatearDetalleError(error) {
   if (!error) return 'Error desconocido';
   const detalles = [error.message || String(error)];
+  const infoDirecta = [
+    error.code && `code=${error.code}`,
+    error.errno && `errno=${error.errno}`,
+    error.syscall && `syscall=${error.syscall}`,
+    error.address && `address=${error.address}`,
+    error.port && `port=${error.port}`,
+    error.phase && `fase=${error.phase}`,
+    Number.isFinite(error.elapsedMs) && `tiempo=${error.elapsedMs}ms`
+  ].filter(Boolean);
+  if (infoDirecta.length) detalles.push(`(${infoDirecta.join(', ')})`);
+
   const cause = error.cause;
   if (cause && typeof cause === 'object') {
     const info = [
@@ -223,38 +238,178 @@ function formatearDetalleError(error) {
       cause.port && `port=${cause.port}`,
       cause.message && `cause="${cause.message}"`
     ].filter(Boolean);
-    if (info.length) detalles.push(`(${info.join(', ')})`);
+    if (info.length) detalles.push(`[cause: ${info.join(', ')}]`);
   }
   return detalles.join(' ');
 }
 
-async function consultarMitecoConReintentos(url, maxIntentos = 2) {
+function descargarJsonHttps(urlString, timeoutMs = MITECO_TIMEOUT_MS, maxRedirects = 3) {
+  return new Promise((resolve, reject) => {
+    const inicio = Date.now();
+    const tiempos = {
+      dnsMs: null,
+      tcpMs: null,
+      tlsMs: null,
+      ttfbMs: null,
+      totalMs: null
+    };
+    let fase = 'dns';
+    let terminado = false;
+    let req;
+
+    const finalizarError = (err) => {
+      if (terminado) return;
+      terminado = true;
+      clearTimeout(temporizador);
+      if (err && typeof err === 'object') {
+        if (!err.phase) err.phase = fase;
+        if (!Number.isFinite(err.elapsedMs)) err.elapsedMs = Date.now() - inicio;
+      }
+      reject(err);
+    };
+
+    const finalizarOk = (resultado) => {
+      if (terminado) return;
+      terminado = true;
+      clearTimeout(temporizador);
+      tiempos.totalMs = Date.now() - inicio;
+      resolve({ ...resultado, tiempos });
+    };
+
+    const temporizador = setTimeout(() => {
+      const err = new Error(`Timeout tras ${timeoutMs} ms esperando respuesta del MITECO`);
+      err.code = 'ETIMEDOUT';
+      err.phase = fase;
+      err.elapsedMs = Date.now() - inicio;
+      if (req) req.destroy(err);
+      finalizarError(err);
+    }, timeoutMs);
+
+    const urlObj = new URL(urlString);
+    req = https.get(
+      {
+        protocol: urlObj.protocol,
+        hostname: urlObj.hostname,
+        port: urlObj.port || 443,
+        path: `${urlObj.pathname}${urlObj.search}`,
+        family: 4,
+        headers: {
+          'User-Agent': 'GasolinerasExtremadura/1.0 (+https://gasolinerasextremadura.es)',
+          Accept: 'application/json',
+          'Accept-Encoding': 'gzip, deflate, br',
+          Connection: 'close'
+        }
+      },
+      (res) => {
+        tiempos.ttfbMs = Date.now() - inicio;
+        fase = 'body';
+
+        const statusCode = res.statusCode || 0;
+        if ([301, 302, 303, 307, 308].includes(statusCode) && res.headers.location) {
+          res.resume();
+          if (maxRedirects <= 0) {
+            finalizarError(new Error(`Demasiadas redirecciones al consultar MITECO (HTTP ${statusCode})`));
+            return;
+          }
+          const siguienteUrl = new URL(res.headers.location, urlObj).toString();
+          clearTimeout(temporizador);
+          terminado = true;
+          const restante = Math.max(1000, timeoutMs - (Date.now() - inicio));
+          descargarJsonHttps(siguienteUrl, restante, maxRedirects - 1).then(resolve, reject);
+          return;
+        }
+
+        if (statusCode < 200 || statusCode >= 300) {
+          res.resume();
+          finalizarError(new Error(`HTTP ${statusCode} al consultar MITECO`));
+          return;
+        }
+
+        const contentType = String(res.headers['content-type'] || '');
+        if (!contentType.toLowerCase().includes('json')) {
+          res.resume();
+          finalizarError(
+            new Error(
+              `Respuesta inesperada de MITECO (Content-Type: ${contentType || 'desconocido'}; se requiere application/json)`
+            )
+          );
+          return;
+        }
+
+        const encoding = String(res.headers['content-encoding'] || '').toLowerCase();
+        let stream = res;
+        if (encoding === 'gzip') {
+          stream = res.pipe(zlib.createGunzip());
+        } else if (encoding === 'deflate') {
+          stream = res.pipe(zlib.createInflate());
+        } else if (encoding === 'br') {
+          stream = res.pipe(zlib.createBrotliDecompress());
+        }
+
+        const chunks = [];
+        let bytes = 0;
+
+        stream.on('data', (chunk) => {
+          chunks.push(chunk);
+          bytes += chunk.length;
+        });
+
+        stream.on('error', (err) => {
+          finalizarError(err);
+        });
+
+        stream.on('end', () => {
+          try {
+            const texto = Buffer.concat(chunks).toString('utf-8').replace(/^\uFEFF/, '');
+            const data = JSON.parse(texto);
+            finalizarOk({ data, bytes, statusCode });
+          } catch (parseErr) {
+            finalizarError(new Error(`Error al parsear JSON de MITECO: ${parseErr.message}`));
+          }
+        });
+      }
+    );
+
+    req.on('socket', (socket) => {
+      socket.on('lookup', () => {
+        tiempos.dnsMs = Date.now() - inicio;
+        fase = 'tcp';
+      });
+      socket.on('connect', () => {
+        tiempos.tcpMs = Date.now() - inicio;
+        fase = 'tls';
+      });
+      socket.on('secureConnect', () => {
+        tiempos.tlsMs = Date.now() - inicio;
+        fase = 'response';
+      });
+    });
+
+    req.on('error', (err) => {
+      finalizarError(err);
+    });
+  });
+}
+
+async function consultarMitecoConReintentos(url, maxIntentos = MITECO_MAX_INTENTOS) {
   let ultimoError;
   for (let intento = 1; intento <= maxIntentos; intento++) {
     try {
-      const res = await fetch(url, {
-        headers: {
-          'User-Agent': 'GasolinerasExtremadura/1.0 (+https://gasolinerasextremadura.es)',
-          Accept: 'application/json'
-        },
-        signal: AbortSignal.timeout(20000)
-      });
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} al consultar MITECO`);
-      }
-
-      const contentType = res.headers.get('content-type') || '';
-      if (!contentType.toLowerCase().includes('json')) {
-        throw new Error(`Respuesta inesperada de MITECO (Content-Type: ${contentType || 'desconocido'}; se requiere application/json)`);
-      }
-
-      return await res.json();
+      const { data, tiempos, bytes } = await descargarJsonHttps(url, MITECO_TIMEOUT_MS);
+      console.log(
+        `✓ Respuesta MITECO OK en intento ${intento}/${maxIntentos} ` +
+          `(${(bytes / 1024).toFixed(1)} KB · DNS=${tiempos.dnsMs ?? '-'}ms · TCP=${tiempos.tcpMs ?? '-'}ms · ` +
+          `TLS=${tiempos.tlsMs ?? '-'}ms · TTFB=${tiempos.ttfbMs ?? '-'}ms · Total=${tiempos.totalMs}ms)`
+      );
+      return data;
     } catch (error) {
       ultimoError = error;
       if (intento < maxIntentos) {
-        console.warn(`⚠ Intento ${intento}/${maxIntentos} fallido: ${formatearDetalleError(error)}. Reintentando en 3 s...`);
-        await new Promise(resolve => setTimeout(resolve, 3000));
+        const esperaSeg = intento * 3;
+        console.warn(
+          `⚠ Intento ${intento}/${maxIntentos} fallido: ${formatearDetalleError(error)}. Reintentando en ${esperaSeg} s...`
+        );
+        await new Promise((resolve) => setTimeout(resolve, esperaSeg * 1000));
       }
     }
   }
@@ -265,6 +420,7 @@ async function main() {
   const args = new Set(process.argv.slice(2));
   const skipIfToday = args.has('--skip-if-today') || process.env.SKIP_IF_TODAY === 'true';
   const failOnError = args.has('--fail-on-error') || process.env.FAIL_ON_ERROR === 'true';
+  const dryRun = args.has('--dry-run') || process.env.DRY_RUN === 'true';
 
   const outSrcPath = path.join(ROOT_DIR, 'src', 'data', 'hoy_extremadura.json');
   const outPublicPath = path.join(ROOT_DIR, 'public', 'datos', 'hoy_extremadura.json');
@@ -291,7 +447,7 @@ async function main() {
   console.log('=== Descargando precios del día en Extremadura (MITECO CCAA 11) ===');
 
   try {
-    const raw = await consultarMitecoConReintentos(URL_MITECO_EXTREMADURA, 2);
+    const raw = await consultarMitecoConReintentos(URL_MITECO_EXTREMADURA, MITECO_MAX_INTENTOS);
     const listaRaw = raw.ListaEESSPrecio || [];
     if (!listaRaw.length) {
       throw new Error('La respuesta de MITECO no contiene estaciones en ListaEESSPrecio');
@@ -479,6 +635,13 @@ async function main() {
       principalesLocalidades,
       todasLasPoblaciones
     };
+
+    if (dryRun) {
+      console.log(`✓ Modo --dry-run activo: no se modifican los JSON ni sitemap.xml (${raw.Fecha}).`);
+      console.log(`  - Estaciones procesadas: ${estaciones.length} en ${todasLasPoblaciones.length} municipios`);
+      console.log(`  - Media Extremadura Gasolina 95 E5: ${statsExtremadura.mediaGasolina95} €/L | Gasóleo A: ${statsExtremadura.mediaGasoleoA} €/L`);
+      return;
+    }
 
     await fs.mkdir(path.dirname(outSrcPath), { recursive: true });
     await fs.mkdir(path.dirname(outPublicPath), { recursive: true });

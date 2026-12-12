@@ -125,7 +125,7 @@ La respuesta del servicio contiene un objeto con metadatos y una matriz `ListaEE
 
 | Script | Comando NPM | Función |
 |---|---|---|
-| `scripts/actualizar_precios_hoy.mjs` | `npm run actualizar:hoy` | Consulta `FiltroCCAA/11`, procesa las EESS activas de Extremadura y genera `hoy_extremadura.json` en `src/data/` y `public/datos/`. Admite `--skip-if-today` (omite la llamada si el JSON ya es del día actual en `Europe/Madrid`) y `--fail-on-error` (aborta con código 1 si falla el MITECO). |
+| `scripts/actualizar_precios_hoy.mjs` | `npm run actualizar:hoy` | Consulta `FiltroCCAA/11` mediante `node:https` nativo (timeout real de 45 s, 3 intentos progresivos y telemetría DNS/TCP/TLS/TTFB), procesa las EESS activas de Extremadura y genera `hoy_extremadura.json` en `src/data/` y `public/datos/`. Admite `--skip-if-today` (omite la llamada si el JSON ya es del día actual en `Europe/Madrid`), `--fail-on-error` (aborta con código 1 si falla el MITECO) y `--dry-run` (valida descarga sin escribir archivos). |
 | `scripts/actualizar_historico_mes.mjs` | `npm run historico:mes` | Añade o actualiza incrementalmente un rango de fechas o el último mes en los JSON históricos sin volver a descargar toda la serie. |
 | `scripts/extractor_extremadura_2025.mjs` | `npm run historico:ext-completo` | Reconstruye la serie histórica diaria autonómica completa 2025–2026 (`historico_extremadura_2026.json`). |
 | `scripts/extractor_caceres_badajoz_2025.mjs` | `npm run historico:prov-completo` | Reconstruye la serie histórica diaria provincial completa 2025–2026 (`historico_provincias_extremadura_2026.json`). |
