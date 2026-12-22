@@ -1,6 +1,6 @@
 # Gasolineras Extremadura
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.4-0284c7?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.5-0284c7?style=for-the-badge)](CHANGELOG.md)
 [![Astro](https://img.shields.io/badge/Astro-7.4.2-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.5.1-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
@@ -20,7 +20,7 @@ Aplicación web estática (SPA) de **Gasolineras EXTREMADURA** para la consulta 
 
 1. **Mapa Interactivo de Extremadura y Panel Unificado de Capitales (Badajoz / Cáceres):**
    - Captura diaria de las **~441 estaciones de servicio** de Extremadura (con coordenadas GPS `lat`/`lon`) desde la API oficial del MITECO (`FiltroCCAA/11`).
-   - Compilación automática todos los días a las **06:00 AM** mediante GitHub Actions (`.github/workflows/deploy.yml`) para que a primera hora de la mañana estén publicadas las tarifas del día.
+   - Compilación automática diaria con dos ventanas programadas mediante GitHub Actions (`.github/workflows/deploy.yml`): cron principal de madrugada (`12 0 * * *`) y cron de rescate a mediodía (`12 10 * * *`) que se omite en ~2 s si producción ya publicó los precios del día.
    - **Panel unificado de capitales** (izquierda en escritorio, debajo del mapa en móvil) con selectores segmentados de **Capital** (`Badajoz` por defecto | `Cáceres`) y **Combustible** (`Diésel` por defecto | `Gasolina 95`), KPIs de media/mínimo y Top 5 interactivo conectado al mapa.
    - **Mapa interactivo con Leaflet + OpenStreetMap** (derecha en escritorio, primero en móvil) que muestra todas las gasolineras coloreadas por percentiles reales del día, zoom con rueda del ratón, enfoque rápido (`Extremadura | Badajoz | Cáceres`) y popup con precios, horario y ruta en Google Maps.
 2. **Precio Hoy en las 16 Principales Localidades (`#principales-localidades`):**
@@ -175,7 +175,7 @@ El repositorio está configurado para desplegarse automáticamente bajo el domin
 1. Sube los cambios a la rama `main`.
 2. En GitHub, entra en **Settings → Pages** y en **Build and deployment** selecciona **GitHub Actions**.
 3. Configura los registros DNS de `gasolinerasextremadura.es` (`A`/`AAAA` en la raíz `@` apuntando a las IPs de GitHub Pages y `CNAME` para `www` apuntando a `antoniohh.github.io`).
-4. El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente en cada `push` a `main`, mediante disparo manual (`workflow_dispatch`) y en su ejecución diaria programada (`schedule`, `Europe/Madrid`). Si al saltar el cron programado ya existe un `src/data/hoy_extremadura.json` con fecha del día actual, el workflow omite la actualización y el redespliegue; cuando toca actualizar, consulta en cascada la API REST oficial del MITECO (`FiltroCCAA/11`) y, si falla, activa automáticamente el respaldo oficial horario del Geoportal de Gasolineras (`preciosEESS_es.xls`). Tanto en `schedule` (con datos atrasados) como en `workflow_dispatch` se ejecuta en modo estricto (`--fail-on-error`) para no sobrescribir GitHub Pages con datos antiguos si fallaran ambas fuentes oficiales.
+4. El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente en cada `push` a `main`, mediante disparo manual (`workflow_dispatch`) y en dos ventanas diarias programadas (`schedule`, `Europe/Madrid`): cron principal de madrugada (`12 0 * * *`) y cron de rescate a mediodía (`12 10 * * *`). Antes de compilar, `check_today` comprueba si ya existen datos del día actual tanto en `src/data/hoy_extremadura.json` como —en eventos `schedule`— en producción (`https://gasolinerasextremadura.es/datos/version.json`): si la web ya muestra los precios de hoy, el cron se omite en ~2 s sin compilar ni desplegar; cuando toca actualizar, consulta en cascada la API REST oficial del MITECO (`FiltroCCAA/11`) y, si falla, activa automáticamente el respaldo oficial horario del Geoportal de Gasolineras (`preciosEESS_es.xls`). Tanto en `schedule` (con datos atrasados) como en `workflow_dispatch` se ejecuta en modo estricto (`--fail-on-error`) para no sobrescribir GitHub Pages con datos antiguos si fallaran ambas fuentes oficiales.
 
 Si necesitas cambiar el dominio en el futuro, actualiza `src/lib/site.ts`, `astro.config.mjs`, `public/CNAME`, `public/robots.txt` y `public/sitemap.xml`.
 
@@ -183,10 +183,11 @@ Si necesitas cambiar el dominio en el futuro, actualiza `src/lib/site.ts`, `astr
 
 ## 📦 Control de Versiones
 
-Versión actual: **1.5.4** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
+Versión actual: **1.5.5** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 
 | Versión | Fecha | Cambios principales |
 |---|---|---|
+| **1.5.5** | 2026-12-22 | Segundo cron diario de rescate a mediodía (`12 10 * * *`) en `.github/workflows/deploy.yml` con verificación de producción (`/datos/version.json`) en `check_today` para recuperarse automáticamente ante ficheros XLS vacíos puntuales del MITECO sin duplicar despliegues, telemetría ampliada en errores del XLS (`tamaño`, `filasTotales`, `filasDatos`, `fecha`, `Last-Modified`), precios locales del `22/12/2026` (`442` EESS en `184` municipios) y SW `combustible-ex-v1.5.5` |
 | **1.5.4** | 2026-12-13 | Respaldo automático 100 % oficial del MITECO en `scripts/actualizar_precios_hoy.mjs`: cascada `API REST FiltroCCAA/11 → Geoportal XLS (preciosEESS_es.xls)` con SheetJS (`xlsx@0.20.3`), paridad numérica exacta (`0,000 €/L`), selector `--source=auto\|json\|xls`, guarda contra retroceso de fecha, conservación íntegra de `--skip-if-today`/`check_today`/`--fail-on-error` y caché SW `combustible-ex-v1.5.4` |
 | **1.5.3** | 2026-12-12 | Actualización local de precios del `12/12/2026` (`438` EESS en `183` municipios; Gasolina 95 E5 `1,459 €/L`, Gasóleo A `1,692 €/L`), renovación de `public/sitemap.xml` (`2026-12-12`) y caché SW `combustible-ex-v1.5.3` |
 | **1.5.2** | 2026-12-12 | Sustitución de `fetch`/`undici` por `node:https` nativo en `scripts/actualizar_precios_hoy.mjs` para eliminar el corte oculto de 10 s en `connectTimeout` (timeout real de 45 s, 3 intentos progresivos, trazas DNS/TCP/TLS/TTFB y `--dry-run`), modo `--fail-on-error` también en `workflow_dispatch` y SW `combustible-ex-v1.5.2` |
@@ -205,7 +206,7 @@ Versión actual: **1.5.4** · [Historial completo en CHANGELOG.md](CHANGELOG.md)
 | 1.0.1 | 2026-11-02 | Incorporación de `AGENTS.md`, consolidación del flujo de publicación en GitHub Releases y paquete de distribución `v1.0.1` |
 | 1.0.0 | 2026-11-02 | Lanzamiento inicial en `combustible.antoniohorrillo.com`: precios diarios en 422 EESS, comparativa Badajoz vs Cáceres, buscador de 179 municipios, serie histórica 2025-2026 con 4 gráficos Chart.js, calculadora de ahorro, Consent Mode v2 y actualización diaria automatizada a las 06:00 AM |
 
-El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.5.4.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
+El workflow `.github/workflows/release.yml` compila el sitio y adjunta automáticamente `combustible-extremadura-v1.5.5.zip` al publicar una etiqueta `v*` en GitHub. Además, los paquetes precompilados locales se encuentran disponibles en `release/`.
 
 ---
 

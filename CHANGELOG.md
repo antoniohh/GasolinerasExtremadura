@@ -2,6 +2,22 @@
 
 Todas las versiones relevantes de **Gasolineras Extremadura**. El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.5.5] — 2026-12-22
+
+Rescate automático a mediodía ante publicaciones vacías puntuales del fichero horario del MITECO (`preciosEESS_es.xls`), comprobación en vivo de producción (`/datos/version.json`) en el workflow diario, telemetría enriquecida de errores XLS y actualización de datos locales del `22/12/2026`.
+
+### Añadido y Mejorado
+
+- **Segundo cron de rescate automático y validación contra producción ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml))**:
+  - Incorporación de una segunda ventana programada a mediodía (`12 10 * * *` → `10:12 UTC`, `11:12 CET` invierno / `12:12 CEST` verano) junto al cron principal de madrugada (`12 0 * * *`) para recuperarse de forma desatendida si el generador horario del MITECO publica temporalmente un `preciosEESS_es.xls` vacío de madrugada (incidencia observada el `22/12/2026` entre las `00:00` y las `07:00 CET`).
+  - Mejora del paso `check_today` para comprobar, en eventos `schedule`, tanto `src/data/hoy_extremadura.json` como la fecha vigente publicada en producción (`https://gasolinerasextremadura.es/datos/version.json`, con timeout de 8 s y fallback seguro): si producción ya muestra el día actual, el cron de rescate se omite en ~2 s sin compilar ni redesplegar.
+- **Telemetría ampliada en errores del Geoportal XLS ([`scripts/actualizar_precios_hoy.mjs`](scripts/actualizar_precios_hoy.mjs))**:
+  - Registro detallado del tamaño recibido (`KB`/`MB`), `Last-Modified`, `filasTotales`, `filasDatos` (no vacías) y `fecha` cuando `preciosEESS_es.xls` llega sin hojas, vacío, sin cabeceras o sin estaciones activas de Extremadura, facilitando distinguir en un vistazo una incidencia del fichero del MITECO de un problema de red.
+- **Datos diarios, documentación y Service Worker ([`src/data/hoy_extremadura.json`](src/data/hoy_extremadura.json), [`public/datos/hoy_extremadura.json`](public/datos/hoy_extremadura.json), [`public/sitemap.xml`](public/sitemap.xml), [`public/sw.js`](public/sw.js))**:
+  - Actualización local de precios del `22/12/2026 22:03:58` (`442` estaciones en `184` municipios; Gasolina 95 E5 `1,439 €/L`, Gasóleo A `1,627 €/L`; Badajoz `1,432 / 1,609 €/L`, Cáceres `1,450 / 1,658 €/L`) y `<lastmod>` del sitemap a `2026-12-22`.
+  - Actualización de `README.md`, `AGENTS.md`, `docs/plan-respaldo-fuentes-datos-miteco.md`, `docs/guia-api-miteco.md` y `docs/sesion-desarrollo.md`.
+  - Caché del Service Worker elevada a `combustible-ex-v1.5.5`.
+
 ## [1.5.4] — 2026-12-13
 
 Respaldo automático 100 % oficial del MITECO mediante el archivo horario del Geoportal de Gasolineras (`https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls`) cuando la API REST (`energia.serviciosmin.gob.es`) no responde desde fuera de España, manteniendo intactos todos los controles de frescura (`--skip-if-today`, `check_today` y `--fail-on-error`).

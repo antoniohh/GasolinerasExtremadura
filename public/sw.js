@@ -1,5 +1,5 @@
 // Service Worker para Gasolineras Extremadura (PWA, revalidación automática y respaldo offline)
-const CACHE_NAME = "combustible-ex-v1.5.4";
+const CACHE_NAME = "combustible-ex-v1.5.5";
 const STATIC_ASSETS = [
   "/site.webmanifest",
   "/assets/logo.svg",

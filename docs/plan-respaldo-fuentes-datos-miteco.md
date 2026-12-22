@@ -1,9 +1,9 @@
 # Plan de Continuidad: Respaldo Oficial del MITECO (`API JSON → Geoportal XLS`)
 
-- **Fecha:** 13 de diciembre de 2026
+- **Fecha:** 13 de diciembre de 2026 (ampliado el 22 de diciembre de 2026)
 - **Proyecto:** Gasolineras Extremadura (`combustible-extremadura`)
-- **Estado:** Implementado en `v1.5.4` (listo para verificación en GitHub Actions)
-- **Versión:** `v1.5.4`
+- **Estado:** En producción desde `v1.5.4`; endurecido con rescate automático y telemetría XLS en `v1.5.5`
+- **Versión:** `v1.5.5`
 
 ---
 
@@ -57,3 +57,17 @@ Comparativa directa ejecutada en local (`--source=json --dry-run` vs `--source=x
 | Media Cáceres G95 / Gasóleo A | `1,470` / `1,713 €/L` | `1,470` / `1,713 €/L` |
 
 Paridad exacta (`0,000 €/L` de desviación) en todas las medias y conteos.
+
+---
+
+## 4. Endurecimiento ante Ficheros XLS Vacíos Puntuales (`v1.5.5` — 22/12/2026)
+
+Tras operar en verde del 13 al 21 de diciembre de 2026 en GitHub Actions (`36–37 s` por ejecución), los días 21/12 (`23:12 UTC`) y 22/12 (`06:35 UTC`) se detectó un fallo atípico del generador horario del MITECO: `preciosEESS_es.xls` devolvió `HTTP 200` con la plantilla de 4 filas de cabecera intacta (`Fecha:`, `Descripción:`, `Siglas:` y nombres de columnas), pero **0 filas de estaciones**. Al recuperarse el proceso horario del MITECO más tarde ese mismo día, la misma ejecución de GitHub Actions (`run 50991724065`) finalizó en verde (`442` estaciones en `184` municipios).
+
+Para cubrir automáticamente este escenario sin duplicar compilaciones ni despliegues, en **`v1.5.5`** se añaden:
+
+1. **Telemetría diagnóstica en `parsearGeoportalXls` (`scripts/actualizar_precios_hoy.mjs`):** cuando el XLS llega vacío o sin estaciones de Extremadura, el error incluye `tamaño` (`KB`/`MB`), `Last-Modified`, `filasTotales`, `filasDatos` no vacías y `fecha` oficial.
+2. **Doble ventana diaria en `.github/workflows/deploy.yml`:**
+   - Cron principal de madrugada: `12 0 * * *` (`00:12 UTC`).
+   - Cron de rescate a mediodía: `12 10 * * *` (`10:12 UTC`, `11:12 CET` invierno / `12:12 CEST` verano).
+3. **Comprobación de producción en `check_today`:** en ejecuciones `schedule`, además de `src/data/hoy_extremadura.json`, se consulta `https://gasolinerasextremadura.es/datos/version.json` (timeout de 8 s y fallback seguro). Si producción ya está publicada con fecha de hoy, el cron de rescate se omite en ~2 s (`should_deploy=false`); si el cron de madrugada falló, el rescate actualiza automáticamente la web.

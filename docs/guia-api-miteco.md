@@ -22,7 +22,7 @@ En España, la publicación de precios de venta al público de carburantes está
 - **Método HTTP:** `GET`
 - **Autenticación:** Ninguna (acceso público sin API Key ni cabeceras privadas).
 - **Formatos disponibles:** XML por defecto o JSON especificando explícitamente la cabecera HTTP `Accept: application/json`.
-- **Frecuencia de actualización en Combustible Extremadura:** El workflow `.github/workflows/deploy.yml` ejecuta cada mañana a las **06:00 AM (Europe/Madrid)** el script `scripts/actualizar_precios_hoy.mjs`, consolidando los datos de las 422 estaciones de servicio de Extremadura para que a las 07:00 AM estén publicados.
+- **Frecuencia de actualización en Combustible Extremadura:** El workflow `.github/workflows/deploy.yml` dispone de dos ventanas diarias (`12 0 * * *` principal de madrugada y `12 10 * * *` de rescate a mediodía). Si el cron de madrugada ya publicó los datos de hoy (verificado en `src/data/hoy_extremadura.json` y en `https://gasolinerasextremadura.es/datos/version.json`), el rescate se omite en ~2 segundos sin compilar ni redesplegar.
 
 ---
 
@@ -125,7 +125,7 @@ La respuesta del servicio contiene un objeto con metadatos y una matriz `ListaEE
 
 | Script | Comando NPM | Función |
 |---|---|---|
-| `scripts/actualizar_precios_hoy.mjs` | `npm run actualizar:hoy` | Consulta en cascada 100 % oficial del MITECO mediante `node:https` nativo: primero la API REST `FiltroCCAA/11` (`15 s × 2` intentos en modo `auto`) y, si falla, el fichero oficial horario del Geoportal (`https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls`, `45 s × 3` intentos, parseado con SheetJS). Procesa las EESS activas de Extremadura y genera `hoy_extremadura.json` en `src/data/` y `public/datos/`. Admite `--skip-if-today`, `--fail-on-error`, `--dry-run` y `--source=auto\|json\|xls`. |
+| `scripts/actualizar_precios_hoy.mjs` | `npm run actualizar:hoy` | Consulta en cascada 100 % oficial del MITECO mediante `node:https` nativo: primero la API REST `FiltroCCAA/11` (`15 s × 2` intentos en modo `auto`) y, si falla, el fichero oficial horario del Geoportal (`https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls`, `45 s × 3` intentos, parseado con SheetJS con telemetría de tamaño, filas totales/datos, fecha y `Last-Modified` en errores). Procesa las EESS activas de Extremadura y genera `hoy_extremadura.json` en `src/data/` y `public/datos/`. Admite `--skip-if-today`, `--fail-on-error`, `--dry-run` y `--source=auto\|json\|xls`. |
 | `scripts/actualizar_historico_mes.mjs` | `npm run historico:mes` | Añade o actualiza incrementalmente un rango de fechas o el último mes en los JSON históricos sin volver a descargar toda la serie. |
 | `scripts/extractor_extremadura_2025.mjs` | `npm run historico:ext-completo` | Reconstruye la serie histórica diaria autonómica completa 2025–2026 (`historico_extremadura_2026.json`). |
 | `scripts/extractor_caceres_badajoz_2025.mjs` | `npm run historico:prov-completo` | Reconstruye la serie histórica diaria provincial completa 2025–2026 (`historico_provincias_extremadura_2026.json`). |

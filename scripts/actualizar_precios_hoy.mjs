@@ -596,11 +596,25 @@ function resolverIdeessDesdeCatalogo(catalogoPrevio, { cp, lat, lon, direccion, 
   return `xls-${hash}`;
 }
 
-function parsearGeoportalXls(buffer, catalogoPrevio) {
+function formatearTamanoBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return 'desconocido';
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function parsearGeoportalXls(buffer, catalogoPrevio, meta = {}) {
+  const tamanoStr = formatearTamanoBytes(meta.bytes ?? buffer?.length);
+  const metaBase = [
+    `tamaño=${tamanoStr}`,
+    meta.lastModified && `Last-Modified="${meta.lastModified}"`
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   const wb = XLSX.read(buffer, { type: 'buffer', raw: false });
   const sheetName = wb.SheetNames[0];
   if (!sheetName) {
-    throw new Error('El archivo preciosEESS_es.xls no contiene ninguna hoja');
+    throw new Error(`El archivo preciosEESS_es.xls no contiene ninguna hoja (${metaBase})`);
   }
   const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {
     header: 1,
@@ -609,7 +623,7 @@ function parsearGeoportalXls(buffer, catalogoPrevio) {
   });
 
   if (!rows.length) {
-    throw new Error('El archivo preciosEESS_es.xls está vacío');
+    throw new Error(`El archivo preciosEESS_es.xls está vacío (${metaBase})`);
   }
 
   // Buscar la fila de cabeceras ("Provincia" + "Municipio")
@@ -621,7 +635,9 @@ function parsearGeoportalXls(buffer, catalogoPrevio) {
   });
 
   if (headerIdx === -1) {
-    throw new Error('No se encontró la fila de cabeceras esperada en preciosEESS_es.xls');
+    throw new Error(
+      `No se encontró la fila de cabeceras esperada en preciosEESS_es.xls (${metaBase}, filasTotales=${rows.length})`
+    );
   }
 
   // Extraer fecha oficial de las filas previas a la cabecera ("Fecha:", "12/12/2026 23:00")
@@ -672,9 +688,13 @@ function parsearGeoportalXls(buffer, catalogoPrevio) {
   }
 
   const estaciones = [];
+  let filasDatosNoVacias = 0;
   for (let i = headerIdx + 1; i < rows.length; i++) {
     const row = rows[i];
     if (!Array.isArray(row) || !row.length) continue;
+    if (row.some(cell => normalizarTexto(cell) !== '')) {
+      filasDatosNoVacias++;
+    }
 
     const provClave = normalizarClave(row[col.provincia]);
     if (provClave !== 'BADAJOZ' && provClave !== 'CACERES') continue;
@@ -726,7 +746,15 @@ function parsearGeoportalXls(buffer, catalogoPrevio) {
   }
 
   if (!estaciones.length) {
-    throw new Error('No se encontraron estaciones activas de Extremadura en preciosEESS_es.xls');
+    const detalle = [
+      metaBase,
+      `filasTotales=${rows.length}`,
+      `filasDatos=${filasDatosNoVacias}`,
+      `fecha="${fechaMiteco}"`
+    ]
+      .filter(Boolean)
+      .join(', ');
+    throw new Error(`No se encontraron estaciones activas de Extremadura en preciosEESS_es.xls (${detalle})`);
   }
 
   return {
@@ -750,7 +778,7 @@ async function obtenerDesdeGeoportalXls(catalogoPrevio) {
     }
 
     const inicioParse = Date.now();
-    const parsed = parsearGeoportalXls(buffer, catalogoPrevio);
+    const parsed = parsearGeoportalXls(buffer, catalogoPrevio, { bytes, lastModified, contentType });
     const parseMs = Date.now() - inicioParse;
 
     console.log(

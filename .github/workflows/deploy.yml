@@ -4,9 +4,12 @@ on:
   push:
     branches: [main]
   schedule:
-    # Programado a primera hora (00:12 UTC = 01:12 CET invierno / 02:12 CEST verano)
-    # para compensar el retardo de colas de GitHub Actions (~6-7 h) y desplegar sobre las 07:30 - 08:00 AM
+    # 1) Cron principal de madrugada (00:12 UTC = 01:12 CET invierno / 02:12 CEST verano)
+    #    para compensar el retardo de colas de GitHub Actions y desplegar sobre las 06:00 - 07:30 AM
     - cron: "12 0 * * *"
+    # 2) Cron de rescate a mediodía (10:12 UTC = 11:12 CET invierno / 12:12 CEST verano):
+    #    solo actúa si producción todavía no tiene datos de hoy (si ya se actualizó, se omite en ~2 s)
+    - cron: "12 10 * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,35 +37,75 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
-            const partes = new Intl.DateTimeFormat("en-GB", {
-              timeZone: "Europe/Madrid",
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric"
-            }).formatToParts(new Date());
-            const hoy = `${partes.find(p => p.type === "day").value}/${partes.find(p => p.type === "month").value}/${partes.find(p => p.type === "year").value}`;
-            let fechaMiteco = "";
-            let hasToday = false;
-            try {
-              const data = JSON.parse(fs.readFileSync("src/data/hoy_extremadura.json", "utf8"));
-              fechaMiteco = String(data.fechaMiteco || "");
-              const [soloFecha] = fechaMiteco.trim().split(" ");
+
+            function normalizarFecha(fechaMiteco) {
+              const [soloFecha] = String(fechaMiteco || "").trim().split(" ");
               const seg = (soloFecha || "").split("/");
-              if (seg.length === 3) {
-                const norm = `${seg[0].padStart(2, "0")}/${seg[1].padStart(2, "0")}/${seg[2]}`;
-                hasToday = norm === hoy;
-              }
-            } catch {}
-            const isSchedule = process.env.GITHUB_EVENT_NAME === "schedule";
-            const skipSchedule = isSchedule && hasToday;
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_today=${hasToday}\n`);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `json_date=${fechaMiteco}\n`);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `skip_schedule=${skipSchedule}\n`);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `should_deploy=${!skipSchedule}\n`);
-            console.log(`Fecha hoy (Europe/Madrid): ${hoy} | JSON actual: ${fechaMiteco || "desconocida"} | Evento: ${process.env.GITHUB_EVENT_NAME}`);
-            if (skipSchedule) {
-              console.log("✓ Ya existe un JSON del día actual en el repositorio. Se omite la actualización programada.");
+              if (seg.length !== 3) return "";
+              return `${seg[0].padStart(2, "0")}/${seg[1].padStart(2, "0")}/${seg[2]}`;
             }
+
+            async function consultarVersionProduccion() {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 8000);
+              try {
+                const res = await fetch(`https://gasolinerasextremadura.es/datos/version.json?t=${Date.now()}`, {
+                  headers: { Accept: "application/json", "Cache-Control": "no-cache" },
+                  signal: controller.signal
+                });
+                if (!res.ok) return "";
+                const data = await res.json();
+                return String(data?.fechaMiteco || "");
+              } catch (err) {
+                console.warn(`⚠ No se pudo comprobar /datos/version.json en producción: ${err.message}`);
+                return "";
+              } finally {
+                clearTimeout(timer);
+              }
+            }
+
+            (async () => {
+              const partes = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Europe/Madrid",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+              }).formatToParts(new Date());
+              const hoy = `${partes.find(p => p.type === "day").value}/${partes.find(p => p.type === "month").value}/${partes.find(p => p.type === "year").value}`;
+
+              let fechaRepo = "";
+              let hasTodayRepo = false;
+              try {
+                const data = JSON.parse(fs.readFileSync("src/data/hoy_extremadura.json", "utf8"));
+                fechaRepo = String(data.fechaMiteco || "");
+                hasTodayRepo = normalizarFecha(fechaRepo) === hoy;
+              } catch {}
+
+              const isSchedule = process.env.GITHUB_EVENT_NAME === "schedule";
+              let fechaProd = "";
+              let hasTodayProd = false;
+              if (isSchedule && !hasTodayRepo) {
+                fechaProd = await consultarVersionProduccion();
+                hasTodayProd = normalizarFecha(fechaProd) === hoy;
+              }
+
+              const hasToday = hasTodayRepo || hasTodayProd;
+              const skipSchedule = isSchedule && hasToday;
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_today=${hasToday}\n`);
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `json_date=${fechaRepo}\n`);
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `prod_date=${fechaProd}\n`);
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `skip_schedule=${skipSchedule}\n`);
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `should_deploy=${!skipSchedule}\n`);
+              console.log(
+                `Fecha hoy (Europe/Madrid): ${hoy} | JSON repo: ${fechaRepo || "desconocida"} | ` +
+                `Producción: ${fechaProd || (isSchedule && hasTodayRepo ? "omitida (repo ya al día)" : "no comprobada")} | ` +
+                `Evento: ${process.env.GITHUB_EVENT_NAME}`
+              );
+              if (skipSchedule) {
+                const motivo = hasTodayRepo ? "el repositorio" : "producción (/datos/version.json)";
+                console.log(`✓ Ya existen datos del día actual en ${motivo}. Se omite la actualización programada.`);
+              }
+            })();
           '
 
       - name: Configurar Node.js
